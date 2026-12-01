@@ -29,6 +29,7 @@ import SkillsSection from "./components/SkillsSection";
 import VennSection from "./components/VennSection";
 import Lightfall from "./components/Lightfall";
 import DogMascot from "./components/DogMascot";
+import ParticleText from "@/components/ParticleText";
 import { PROJECTS } from "./data/projects";
 
 interface ExperienceItem {
@@ -355,6 +356,37 @@ export default function Home() {
             lens={0.5}
             fade={0}
             lightMode={false}
+          />
+        </section>
+
+        {/* 2.5. PARTICLE TEXT STRIP */}
+        <section
+          aria-label="Design manifesto particle strip"
+          className="w-full h-[100px] border-b border-neutral-800/80 relative overflow-hidden bg-[#000000]"
+        >
+          <ParticleText
+            text="God designed the universe, I design screens."
+            particleSize={1.5}
+            density={2}
+            color="#ffffff"
+            highlightColor="#ffffff"
+            highlightMode="motion"
+            shape="circle"
+            intro="gather"
+            scatter={160}
+            gatherDuration={1400}
+            stagger={360}
+            clickBurst
+            burstStrength={1}
+            pointerRepel={36}
+            repelRadius={110}
+            idleDrift={0}
+            trigger="mount"
+            fontSize="clamp(1.15rem, 2.8vw, 1.95rem)"
+            fontWeight={600}
+            fontFamily="inherit"
+            glow={false}
+            className="min-h-0"
           />
         </section>
 
