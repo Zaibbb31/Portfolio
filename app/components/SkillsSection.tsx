@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import { RevealText } from "./AnimatedText";
 
 interface SkillCategory {
   number: string;
@@ -13,7 +13,7 @@ const SKILL_CATEGORIES: SkillCategory[] = [
   {
     number: "01",
     title: "AI & Generative Tools",
-    
+
     skills: [
       "ChatGPT",
       "Claude",
@@ -86,20 +86,17 @@ const SKILL_CATEGORIES: SkillCategory[] = [
 export default function SkillsSection() {
   return (
     <section id="skills" className="p-6 sm:p-8 border-b border-neutral-800/80 bg-black">
-      {/* Section Master Heading */}
-      <h2 className="text-base sm:text-lg font-medium text-white mb-6">
+      <RevealText as="h2" className="text-base sm:text-lg font-medium text-white mb-6">
         Skills &amp; Tech Stack
-      </h2>
+      </RevealText>
 
-      {/* Categorized Skills Grid */}
       <div className="flex flex-col gap-6 sm:gap-7">
         {SKILL_CATEGORIES.map((cat) => (
           <div key={cat.number} className="flex flex-col gap-3">
-            {/* Category Subheading Row */}
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm sm:text-[15px] font-semibold text-white tracking-tight">
-                {cat.number}. {cat.title}
-              </h3>
+              <RevealText as="h3" stagger={0.04} className="text-sm sm:text-[15px] font-semibold text-white tracking-tight">
+                {`${cat.number}. ${cat.title}`}
+              </RevealText>
               {cat.badge && (
                 <span className="px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-medium tracking-wide bg-neutral-900 border border-neutral-800 text-neutral-400">
                   {cat.badge}
@@ -107,7 +104,6 @@ export default function SkillsSection() {
               )}
             </div>
 
-            {/* Badges container - monochrome reduced roundness pills */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               {cat.skills.map((skill) => (
                 <span

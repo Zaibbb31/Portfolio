@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Footer from "../components/Footer";
+import { FadeUp, RevealText } from "../components/AnimatedText";
 import { ITSME_MESS_ITEMS, MessItem } from "../data/mess";
 
 export default function TheMessPage() {
@@ -12,7 +13,6 @@ export default function TheMessPage() {
   const [isMuted, setIsMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Close modal on Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveItem(null);
@@ -21,7 +21,6 @@ export default function TheMessPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Lock body scroll when modal is open
   useEffect(() => {
     if (activeItem) {
       document.body.style.overflow = "hidden";
@@ -52,7 +51,6 @@ export default function TheMessPage() {
     setIsMuted(videoRef.current.muted);
   };
 
-  // Find individual items for explicit bento placements
   const trivora = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-trivora")!;
   const pehnavriMobile = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-pehnavri-mobile")!;
   const videoItem = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-video")!;
@@ -67,9 +65,7 @@ export default function TheMessPage() {
 
   return (
     <div className="relative min-h-screen w-full bg-[#000000] text-[#ededed] font-sans selection:bg-neutral-800 selection:text-white">
-      {/* MAIN CONTAINER: exact max-w-4xl with vertical borders matching portfolio */}
       <main className="w-full max-w-4xl mx-auto border-x border-neutral-800/80 bg-[#000000] min-h-screen flex flex-col relative">
-        {/* 1. TOP HEADER / NAVBAR */}
         <header className="sticky top-0 z-40 w-full px-5 sm:px-8 py-3.5 flex items-center justify-between border-b border-neutral-800/80 bg-[#000000]/90 backdrop-blur-md select-none">
           <div className="flex items-center gap-3">
             <Link
@@ -120,24 +116,19 @@ export default function TheMessPage() {
           </div>
         </header>
 
-        {/* 2. HERO INTRO BANNER */}
         <section className="p-6 sm:p-8 border-b border-neutral-800/80 bg-gradient-to-b from-neutral-950/80 via-black to-black flex flex-col gap-2">
-          
 
-          <h1 className="text-3xl sm:text-4xl font-normal font-instrument text-white tracking-tight mt-1">
+          <RevealText as="h1" immediate delay={0.1} className="text-3xl sm:text-4xl font-normal font-instrument text-white tracking-tight mt-1">
             The Mess<span className="text-neutral-600">.</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-2xl font-normal">
-            A simple bento grid organized according to each asset&apos;s natural resolution — from
-            panoramic widescreen headers to full-bleed mobile flows and motion prototypes.
-          </p>
+          </RevealText>
+          <FadeUp as="p" immediate delay={0.3} className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-2xl font-normal">
+            Side work, brand explorations and motion experiments, each shown at its original
+            size: wide headers, mobile flows and prototypes.
+          </FadeUp>
         </section>
 
-        {/* 3. SIMPLE BENTO GRID ORGANIZED BY IMAGE RESOLUTIONS */}
         <section className="p-4 sm:p-8 flex flex-col gap-4 sm:gap-6 flex-1">
-          {/* Bento Showcase: Top Mobile & iPhone Mockups (3:4) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            {/* Minimal Crypto App Mockup */}
             <div
               onClick={() => setActiveItem(cryptoMinimal)}
               className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -153,7 +144,6 @@ export default function TheMessPage() {
               />
             </div>
 
-            {/* Vine Coin Crypto App Mockup */}
             <div
               onClick={() => setActiveItem(cryptoVine)}
               className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -169,7 +159,6 @@ export default function TheMessPage() {
               />
             </div>
 
-            {/* iPhone Product Perspective Mockup */}
             <div
               onClick={() => setActiveItem(iphoneCreation)}
               className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -184,7 +173,6 @@ export default function TheMessPage() {
               />
             </div>
 
-            {/* iPhone Minimalist Device Showcase */}
             <div
               onClick={() => setActiveItem(iphoneStudio)}
               className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -200,7 +188,6 @@ export default function TheMessPage() {
             </div>
           </div>
 
-          {/* Bento Item 2: Panoramic Widescreen Header (1920x800) */}
           <div
             onClick={() => setActiveItem(trivora)}
             className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -216,9 +203,7 @@ export default function TheMessPage() {
             />
           </div>
 
-          {/* Bento Row 2: Split Vertical Mobile (1080x1920) + Dual 16:9 Cards (1920x1080 each) */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-            {/* Left: 9:16 Tall Vertical Mobile Flow (1080x1920) */}
             <div
               onClick={() => setActiveItem(pehnavriMobile)}
               className="md:col-span-5 group relative overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer flex flex-col justify-center"
@@ -233,9 +218,7 @@ export default function TheMessPage() {
               />
             </div>
 
-            {/* Right: Dual 16:9 Cards (Video Reel + Pehnavri Widescreen) */}
             <div className="md:col-span-7 flex flex-col gap-4 sm:gap-6 justify-between">
-              {/* Item: 16:9 Video Reel (1920x1080) */}
               <div
                 onClick={() => setActiveItem(videoItem)}
                 className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -251,14 +234,12 @@ export default function TheMessPage() {
                   className="w-full h-full object-cover"
                 />
 
-                {/* Video Tag & Dimension Badge */}
                 <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md border border-neutral-800 text-[10px] font-mono text-white flex items-center gap-1.5 z-10 select-none">
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
                   <span>MOTION REEL</span>
                 </div>
 
                 <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10 select-none">
-                  {/* Play / Pause toggle */}
                   <button
                     type="button"
                     onClick={toggleVideoPlayback}
@@ -277,7 +258,6 @@ export default function TheMessPage() {
                     )}
                   </button>
 
-                  {/* Sound mute toggle */}
                   <button
                     type="button"
                     onClick={toggleMute}
@@ -299,11 +279,9 @@ export default function TheMessPage() {
                     )}
                   </button>
 
-
                 </div>
               </div>
 
-              {/* Item: 16:9 Pehnavri Widescreen Banner (1920x1080) */}
               <div
                 onClick={() => setActiveItem(pehnavri)}
                 className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -320,9 +298,7 @@ export default function TheMessPage() {
             </div>
           </div>
 
-          {/* Bento Row 3: Twin 3:4 Vertical Editorial Portraits (1086x1448 each) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            {/* Editorial 1 */}
             <div
               onClick={() => setActiveItem(editorial1)}
               className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -337,7 +313,6 @@ export default function TheMessPage() {
               />
             </div>
 
-            {/* Editorial 2 */}
             <div
               onClick={() => setActiveItem(editorial2)}
               className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -353,7 +328,6 @@ export default function TheMessPage() {
             </div>
           </div>
 
-          {/* Bento Item 4: Bottom Spatial Panorama (1920x980) */}
           <div
             onClick={() => setActiveItem(for4)}
             className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
@@ -369,7 +343,6 @@ export default function TheMessPage() {
           </div>
         </section>
 
-        {/* 4. LIGHTBOX MODAL (FOR FULL-RESOLUTION DETAIL INSPECTION) */}
         {activeItem && (
           <div
             role="dialog"
@@ -381,7 +354,6 @@ export default function TheMessPage() {
               className="relative max-w-4xl w-full max-h-[92vh] flex flex-col rounded-2xl bg-neutral-950 border border-neutral-800 overflow-hidden shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Top Bar */}
               <div className="p-4 sm:px-6 flex items-center justify-between border-b border-neutral-800/80 bg-neutral-900/50">
                 <div className="flex items-center gap-3">
                   <h2 className="text-base sm:text-lg font-normal font-instrument text-white">
@@ -401,7 +373,6 @@ export default function TheMessPage() {
                 </button>
               </div>
 
-              {/* Media Body */}
               <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-black/60">
                 <div
                   className="relative w-full max-h-[68vh] rounded-xl overflow-hidden border border-neutral-800/80 bg-black flex items-center justify-center"
@@ -442,7 +413,6 @@ export default function TheMessPage() {
                 </div>
               </div>
 
-              {/* Bottom Info Bar */}
               <div className="p-4 sm:px-6 border-t border-neutral-800/80 bg-neutral-900/40 flex items-center justify-between gap-3 text-xs">
                 <span className="text-neutral-400 font-mono text-[11px] uppercase tracking-wider">
                   Category: {activeItem.category}
@@ -460,7 +430,6 @@ export default function TheMessPage() {
           </div>
         )}
 
-        {/* 5. FOOTER */}
         <Footer />
       </main>
     </div>

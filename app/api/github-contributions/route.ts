@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-export const revalidate = 3600; // Cache for 1 hour
+export const revalidate = 3600;
 
 export async function GET() {
   const token = process.env.GITHUB_TOKEN?.trim();
@@ -108,11 +108,11 @@ export async function GET() {
       weeks: calendar?.weeks || [],
       months: calendar?.months || [],
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         configured: true,
-        error: error.message || "Failed to fetch GitHub contributions data.",
+        error: (error instanceof Error && error.message) || "Failed to fetch GitHub contributions data.",
       },
       { status: 500 }
     );

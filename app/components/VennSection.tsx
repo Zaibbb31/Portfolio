@@ -1,33 +1,22 @@
 "use client";
 
-import React from "react";
 import Image from "next/image";
+import { RevealText } from "./AnimatedText";
 
 interface VennSectionProps {
   onBookCall?: () => void;
 }
 
 export default function VennSection({ onBookCall }: VennSectionProps) {
-  const handleAction = () => {
-    if (onBookCall) {
-      onBookCall();
-    } else {
-      window.open("https://mail.google.com/mail/?view=cm&fs=1&to=zaib.work31@gmail.com&su=Book%20a%20call%20with%20Zaib", "_blank", "noopener,noreferrer");
-    }
-  };
-
   return (
     <section id="venn" className="p-8 sm:p-14 border-b border-neutral-800/80 bg-black flex flex-col items-center justify-center text-center relative overflow-hidden">
-      {/* 4-Circle Venn Diagram Container */}
       <div className="relative w-full max-w-[440px] aspect-square flex items-center justify-center">
-        {/* SVG Venn Diagram Outline */}
         <svg
           viewBox="0 0 540 540"
           className="w-full h-full select-none"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Top Circle */}
           <circle
             cx="270"
             cy="198"
@@ -37,7 +26,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
             className="text-neutral-800"
           />
 
-          {/* Bottom Circle */}
           <circle
             cx="270"
             cy="342"
@@ -47,7 +35,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
             className="text-neutral-800"
           />
 
-          {/* Left Circle */}
           <circle
             cx="198"
             cy="270"
@@ -57,7 +44,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
             className="text-neutral-800"
           />
 
-          {/* Right Circle */}
           <circle
             cx="342"
             cy="270"
@@ -67,7 +53,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
             className="text-neutral-800"
           />
 
-          {/* Top Label */}
           <text
             x="270"
             y="120"
@@ -81,7 +66,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
             Design Systems &amp; Engineering
           </text>
 
-          {/* Left Label */}
           <text
             x="110"
             y="274"
@@ -95,7 +79,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
             Design Engineering
           </text>
 
-          {/* Right Label */}
           <text
             x="430"
             y="274"
@@ -109,7 +92,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
             Product Strategy
           </text>
 
-          {/* Bottom Label */}
           <text
             x="270"
             y="422"
@@ -124,7 +106,6 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
           </text>
         </svg>
 
-        {/* Center Intersecting Avatar */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-neutral-700/80 p-0.5 bg-neutral-900 overflow-hidden shadow-2xl pointer-events-auto transition-transform duration-300 hover:scale-105">
             <Image
@@ -139,12 +120,10 @@ export default function VennSection({ onBookCall }: VennSectionProps) {
         </div>
       </div>
 
-      {/* Text below diagram */}
-      <p className="text-sm sm:text-base text-neutral-300 font-normal tracking-tight mt-8 mb-5">
+      <RevealText stagger={0.06} className="text-sm sm:text-base text-neutral-300 font-normal tracking-tight mt-8 mb-5">
         Interested in working together? Let&apos;s connect.
-      </p>
+      </RevealText>
 
-      {/* Resume link button */}
       <a
         href="/Zaib_UI_UX_Designer_Resume.pdf"
         target="_blank"

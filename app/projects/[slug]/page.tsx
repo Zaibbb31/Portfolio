@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "../../data/projects";
 import Footer from "../../components/Footer";
 import CopyEmailButton from "../../components/CopyEmailButton";
+import { FadeUp, RevealText } from "../../components/AnimatedText";
 import EditorialSidebarCaseStudy from "../../components/EditorialSidebarCaseStudy";
 import ProjectCategoryPersistence from "../../components/ProjectCategoryPersistence";
 
@@ -21,17 +23,29 @@ export async function generateStaticParams() {
   return params;
 }
 
-export default async function ProjectSlugPage({ params }: Props) {
-  const { slug } = await params;
-  const projectIndex = PROJECTS.findIndex(
+function findProject(slug: string) {
+  return PROJECTS.find(
     (p) => p.id === slug || (slug === "digital-brand-system" && p.id === "ux-teardowns")
   );
-  const project = PROJECTS[projectIndex];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const project = findProject(slug);
+  if (!project) return {};
+  return {
+    title: `${project.title} | Zaib`,
+    description: project.description,
+  };
+}
+
+export default async function ProjectSlugPage({ params }: Props) {
+  const { slug } = await params;
+  const project = findProject(slug);
 
   if (!project) {
     notFound();
   }
-  // Editorial sidebar layout (Collapsible TOC, responsive mobile drawer & device hero)
   if (
     project.galleryLayout === "editorial-sidebar" ||
     project.id === "paytm-rewards" ||
@@ -40,10 +54,6 @@ export default async function ProjectSlugPage({ params }: Props) {
     return <EditorialSidebarCaseStudy project={project} />;
   }
 
-  // Next project for pagination
-  const nextProject = PROJECTS[(projectIndex + 1) % PROJECTS.length];
-
-  // Grid images fallback
   const gridImages = project.gridImages !== undefined
     ? project.gridImages
     : [
@@ -53,10 +63,8 @@ export default async function ProjectSlugPage({ params }: Props) {
         "/projects/noto-device.jpg",
       ].slice(0, 4);
 
-  // Full-width banner image fallback
   const fullWidthImg = project.fullWidthImage || project.heroImage || project.image;
 
-  // Custom hero layout sizing: 50/50 split (half side image, half side content) for every project except UX Teardowns & Redesigns
   const isTeardown =
     project.id === "ux-teardowns" || project.id === "digital-brand-system";
   const heroImageWidthClass = isTeardown
@@ -66,7 +74,6 @@ export default async function ProjectSlugPage({ params }: Props) {
     ? (project.heroContentWidthClass || "md:w-[40%] lg:w-[38%]")
     : "md:w-1/2";
 
-  // Object notes fallback
   const objectNotes = project.objectNotes || {
     heading: project.tagline || project.subtitle || "Architected with precision & focus",
     description: [
@@ -89,7 +96,6 @@ export default async function ProjectSlugPage({ params }: Props) {
     },
   };
 
-  // Material & Method fallback
   const materialMethod = project.materialMethod || {
     heading: "Design Architecture & Engineering Method",
     materialsFinish: [
@@ -109,12 +115,9 @@ export default async function ProjectSlugPage({ params }: Props) {
   return (
     <div className="relative min-h-screen w-full bg-[#000000] text-[#ededed] font-sans selection:bg-neutral-800 selection:text-white">
       <ProjectCategoryPersistence projectId={project.id} />
-      {/* MAIN CONTAINER: exact max-w-4xl with vertical borders matching portfolio */}
       <main className="w-full max-w-4xl mx-auto border-x border-neutral-800/80 bg-[#000000] min-h-screen flex flex-col relative">
-        
-        {/* 1. TOP HEADER / NAVBAR (Flush within container borders) */}
+
         <header className="sticky top-0 z-40 w-full px-5 sm:px-8 py-3.5 flex items-center justify-between border-b border-neutral-800/80 bg-[#000000]/90 backdrop-blur-md select-none">
-          {/* Logo brand on left */}
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -134,7 +137,6 @@ export default async function ProjectSlugPage({ params }: Props) {
             </Link>
           </div>
 
-          {/* Navigation right */}
           <div className="flex items-center gap-3 sm:gap-4 text-xs">
             <Link
               href="/#projects"
@@ -151,9 +153,7 @@ export default async function ProjectSlugPage({ params }: Props) {
           </div>
         </header>
 
-        {/* 2. TOP HERO SECTION (Split Studio Image & Details) */}
         <section className="relative w-full flex flex-col md:flex-row items-stretch border-b border-neutral-800/80 overflow-hidden bg-black">
-          {/* Left Studio Image */}
           <div
             className={`w-full ${heroImageWidthClass} relative ${
               isTeardown ? "aspect-[4/3] sm:aspect-auto" : ""
@@ -172,30 +172,24 @@ export default async function ProjectSlugPage({ params }: Props) {
               }`}
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 62vw, 680px"
             />
-            {/* Subtle Gradient Vignette */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
           </div>
 
-          {/* Right Hero Details */}
           <div className={`w-full ${heroContentWidthClass} p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-black`}>
             <div className="flex flex-col gap-4">
-              {/* Breadcrumb & Production Status */}
               <div className="flex items-center justify-between gap-2 text-xs font-mono text-neutral-500 uppercase tracking-widest">
                 <span>{project.breadcrumb || `Projects / ${project.id}`}</span>
-                
+
               </div>
 
-              {/* Heading in Instrument Serif */}
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument text-white leading-[1.08] tracking-tight mt-1">
+              <RevealText as="h1" immediate delay={0.1} className="text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument text-white leading-[1.08] tracking-tight mt-1">
                 {project.title}
-              </h1>
+              </RevealText>
 
-              {/* Tagline / Subtitle */}
-              <p className="text-sm sm:text-base text-neutral-400 leading-relaxed font-normal">
+              <FadeUp as="p" immediate delay={0.35} className="text-sm sm:text-base text-neutral-400 leading-relaxed font-normal">
                 {project.tagline || project.subtitle || project.description}
-              </p>
+              </FadeUp>
 
-              {/* Tags */}
               {project.tags && project.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {project.tags.map((tag, idx) => (
@@ -210,9 +204,7 @@ export default async function ProjectSlugPage({ params }: Props) {
               )}
             </div>
 
-            {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-6 mt-6 border-t border-neutral-800/80">
-              {/* View resume button */}
               <a
                 href="/Zaib_UI_UX_Designer_Resume.pdf"
                 target="_blank"
@@ -236,7 +228,6 @@ export default async function ProjectSlugPage({ params }: Props) {
                 <span>View resume</span>
               </a>
 
-              {/* Send an email (Click to copy) */}
               <CopyEmailButton />
 
               {project.behanceUrl && (
@@ -285,7 +276,6 @@ export default async function ProjectSlugPage({ params }: Props) {
           </div>
         </section>
 
-        {/* 3. IMAGE GALLERY / BENTO LAYOUTS */}
         {project.galleryLayout === "single-column-bento" || project.id === "ux-teardowns" ? (
           <section className="p-5 sm:p-8 lg:p-10 border-b border-neutral-800/80 bg-black flex flex-col gap-10 sm:gap-14">
             <div className="border-b border-neutral-800/80 pb-5">
@@ -294,9 +284,9 @@ export default async function ProjectSlugPage({ params }: Props) {
                   ? "Healthcare UX Case Study • Core Flow Teardowns"
                   : "UX Audits & Redesigns • 8 Core Flows"}
               </span>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-normal font-instrument text-white leading-tight">
+              <RevealText as="h2" className="text-2xl sm:text-3xl lg:text-4xl font-normal font-instrument text-white leading-tight">
                 Case Study Breakdown
-              </h2>
+              </RevealText>
               <p className="text-xs sm:text-sm text-neutral-400 mt-2 max-w-2xl font-normal leading-relaxed">
                 {project.id === "doconline-mobile-app"
                   ? "A systematic audit of healthcare access friction, complex appointment hierarchies, and scattered vital tracking, redesigned into streamlined, patient-centric workflows."
@@ -304,14 +294,12 @@ export default async function ProjectSlugPage({ params }: Props) {
               </p>
             </div>
 
-            {/* In each row: Heading above, write-up above, and exactly one image */}
             <div className="flex flex-col gap-10 sm:gap-14">
               {project.screens && project.screens.map((screen, idx) => (
                 <div
                   key={idx}
                   className="flex flex-col gap-6 p-6 sm:p-8 rounded-2xl border border-neutral-800/80 bg-neutral-950/70 shadow-2xl transition-all duration-300 hover:border-neutral-700"
                 >
-                  {/* Top: Heading and write-up above the image */}
                   <div className="flex flex-col gap-2.5 border-b border-neutral-800/80 pb-6">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 bg-emerald-950/60 border border-emerald-900/80 px-2.5 py-0.5 rounded-full">
@@ -326,12 +314,10 @@ export default async function ProjectSlugPage({ params }: Props) {
                       {screen.title}
                     </h3>
 
-                    {/* Write-up narrative */}
                     <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-normal pt-1">
                       {screen.description}
                     </p>
 
-                    {/* Highlights chips if available */}
                     {screen.highlights && screen.highlights.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-2">
                         {screen.highlights.map((h, hIdx) => (
@@ -346,7 +332,6 @@ export default async function ProjectSlugPage({ params }: Props) {
                     )}
                   </div>
 
-                  {/* Teardown Visual Image */}
                   <div className="relative w-full max-w-[620px] mx-auto aspect-[1080/1350] rounded-xl overflow-hidden border border-neutral-800 bg-black shadow-2xl flex items-center justify-center">
                     <Image
                       src={screen.image}
@@ -373,7 +358,6 @@ export default async function ProjectSlugPage({ params }: Props) {
                   ]
             ).map((img, idx) => {
 
-
               return (
                 <div
                   key={idx}
@@ -394,7 +378,6 @@ export default async function ProjectSlugPage({ params }: Props) {
           </section>
         ) : (
           <>
-            {/* 3. BENTO GRID - ROW 1 */}
             {gridImages.length > 0 && (
               <section className="w-full border-b border-neutral-800/80 bg-black">
                 {gridImages.length === 1 ? (
@@ -430,7 +413,6 @@ export default async function ProjectSlugPage({ params }: Props) {
               </section>
             )}
 
-            {/* 4. FULL-WIDTH LANDSCAPE SHOWCASE (Positioned between both grid rows) */}
             <section className="relative w-full aspect-[16/9] sm:h-[420px] md:h-[480px] border-b border-neutral-800/80 overflow-hidden bg-neutral-950 group">
               <Image
                 src={fullWidthImg}
@@ -446,7 +428,6 @@ export default async function ProjectSlugPage({ params }: Props) {
 
             </section>
 
-            {/* 5. BENTO GRID - ROW 2 (Rendered only if more than 2 grid images exist) */}
             {gridImages.length > 2 && (
               <section className="w-full border-b border-neutral-800/80 bg-black">
                 <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-800/80">
@@ -480,17 +461,15 @@ export default async function ProjectSlugPage({ params }: Props) {
           </>
         )}
 
-        {/* 5. OBJECT NOTES / SPECIFICATIONS SECTION */}
         <section className="p-6 sm:p-10 border-b border-neutral-800/80 bg-black">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-            {/* Left Column: Heading & Narrative */}
             <div className="lg:col-span-6 flex flex-col justify-start">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-2 block">
                 Object Notes
               </span>
-              <h2 className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight mb-5">
+              <RevealText as="h2" className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight mb-5">
                 {objectNotes.heading}
-              </h2>
+              </RevealText>
               <div className="space-y-4 text-sm sm:text-base text-neutral-400 leading-relaxed font-normal">
                 {objectNotes.description.map((paragraph, pIdx) => {
                   if (paragraph === "THE PROBLEM I SOLVE" || paragraph.startsWith("THE PROBLEM")) {
@@ -508,7 +487,6 @@ export default async function ProjectSlugPage({ params }: Props) {
               </div>
             </div>
 
-            {/* Right Column: Specifications Table */}
             <div className="lg:col-span-6">
               <div className="border border-neutral-800/80 rounded-xl overflow-hidden divide-y divide-neutral-800/80 bg-neutral-950/40 text-xs sm:text-sm">
                 <div className="p-3.5 sm:p-4 flex items-center justify-between">
@@ -556,20 +534,18 @@ export default async function ProjectSlugPage({ params }: Props) {
           </div>
         </section>
 
-        {/* 6. MATERIAL / METHOD SECTION */}
         <section className="p-6 sm:p-10 border-b border-neutral-800/80 bg-black">
           <div className="flex flex-col gap-6">
             <div className="border-b border-neutral-800/80 pb-4">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-1 block">
                 Design &amp; Execution
               </span>
-              <h2 className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight">
+              <RevealText as="h2" className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight">
                 {materialMethod.heading}
-              </h2>
+              </RevealText>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 pt-2">
-              {/* Materials & Finish */}
               <div className="flex flex-col gap-4">
                 <h3 className="text-sm font-mono uppercase tracking-wider text-neutral-300 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
@@ -585,7 +561,6 @@ export default async function ProjectSlugPage({ params }: Props) {
                 </ul>
               </div>
 
-              {/* Production Method */}
               <div className="flex flex-col gap-4">
                 <h3 className="text-sm font-mono uppercase tracking-wider text-neutral-300 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
@@ -604,16 +579,15 @@ export default async function ProjectSlugPage({ params }: Props) {
           </div>
         </section>
 
-        {/* 7. DETAILED SCREENS SECTION (IF SCREEN REDESIGNS EXIST, E.G. AMA CONNECT / DRODRO) */}
         {project.screens && project.screens.length > 0 && project.galleryLayout !== "single-column-bento" && (
           <section className="p-6 sm:p-10 border-b border-neutral-800/80 bg-black flex flex-col gap-12">
             <div className="border-b border-neutral-800/80 pb-4">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-1 block">
                 Screen Analysis &amp; Redesigns
               </span>
-              <h2 className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight">
+              <RevealText as="h2" className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight">
                 Iterative Screen Breakdown
-              </h2>
+              </RevealText>
             </div>
 
             <div className="flex flex-col gap-12">
@@ -628,7 +602,6 @@ export default async function ProjectSlugPage({ params }: Props) {
                     </span>
                   </div>
 
-                  {/* Screen Frame */}
                   <div className="relative w-full aspect-[16/10] sm:h-[440px] rounded-xl overflow-hidden bg-black border border-neutral-800 flex items-center justify-center">
                     <Image
                       src={screen.image}
@@ -677,8 +650,6 @@ export default async function ProjectSlugPage({ params }: Props) {
           </section>
         )}
 
-       
-        {/* 9. EXACT FOOTER MATCHING HOMEPAGE */}
         <Footer />
       </main>
     </div>

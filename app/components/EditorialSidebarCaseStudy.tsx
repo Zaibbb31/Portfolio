@@ -1,43 +1,25 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { Project } from "@/app/data/projects";
 import ProjectCategoryPersistence from "./ProjectCategoryPersistence";
+import { RevealText } from "./AnimatedText";
 
 interface EditorialSidebarCaseStudyProps {
   project: Project;
 }
 
 export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarCaseStudyProps) {
-  // Pure dark mode matching homepage #000000 aesthetic
   const isLight = false;
-  
-  // Sidebar state
+
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("intro");
-  
-  // Accordion states in sidebar
-  const [researchOpen, setResearchOpen] = useState(true);
-  const [insightsOpen, setInsightsOpen] = useState(true);
 
-  // Storyboard scroll ref
-  const storyboardRef = useRef<HTMLDivElement>(null);
-  const scrollStoryboard = (direction: "left" | "right") => {
-    if (storyboardRef.current) {
-      const scrollAmount = storyboardRef.current.clientWidth * 0.8;
-      storyboardRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  // Paytm Section 02 Storyboard interactive state
   const [showPaytmStoryAnnotations, setShowPaytmStoryAnnotations] = useState(true);
   const paytmStoryContainerRef = useRef<HTMLDivElement>(null);
   const sixPanelStoryboardRef = useRef<HTMLDivElement>(null);
@@ -49,7 +31,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
     }
   };
 
-  // Established user flow interactive state
   const [showEstablishedAnnotations, setShowEstablishedAnnotations] = useState(true);
   const [activeEstablishedStep, setActiveEstablishedStep] = useState(0);
   const establishedFlowContainerRef = useRef<HTMLDivElement>(null);
@@ -68,7 +49,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
     }
   };
 
-  // Returning user flow interactive state
   const [showReturningAnnotations, setShowReturningAnnotations] = useState(true);
   const [activeReturningStep, setActiveReturningStep] = useState(0);
   const returningFlowContainerRef = useRef<HTMLDivElement>(null);
@@ -87,12 +67,9 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
     }
   };
 
-  // Core user flows interactive state
   const [showAnnotations, setShowAnnotations] = useState(true);
   const [activeFlowStep, setActiveFlowStep] = useState(0);
   const flowContainerRef = useRef<HTMLDivElement>(null);
-  const flow1ContainerRef = useRef<HTMLDivElement>(null);
-  const flow2ContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollFlow = (ref: React.RefObject<HTMLDivElement | null>, direction: "left" | "right") => {
     if (ref.current) {
@@ -118,39 +95,20 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
     }
   };
 
-  const handleFlowScroll = () => {
-    if (!flowContainerRef.current) return;
-    const container = flowContainerRef.current;
-    const cards = Array.from(container.children) as HTMLElement[];
-    const containerCenter = container.scrollLeft + container.clientWidth / 2;
-    let closestIndex = 0;
-    let closestDistance = Infinity;
-    cards.forEach((card, idx) => {
-      const cardCenter = card.offsetLeft + card.clientWidth / 2;
-      const dist = Math.abs(containerCenter - cardCenter);
-      if (dist < closestDistance) {
-        closestDistance = dist;
-        closestIndex = idx;
-      }
-    });
-    if (closestIndex !== activeFlowStep && closestDistance < 220) {
-      setActiveFlowStep(closestIndex);
-    }
-  };
-
   const isLexora = project.id === "lexora";
 
-  // Table of contents navigation list
-  const navSections = [
-    { id: "intro", num: "00", label: "Intro" },
-    { id: "problem-space", num: "02", label: "Problem space" },
-    { id: "strategy", num: "03", label: isLexora ? "Product strategy & vision" : "Strategy" },
-    { id: "core-flows", num: "04", label: "Core flows" },
-    { id: "psychology", num: "05", label: "Module breakdown & psychology" },
-    { id: "outcomes", num: "06", label: "Outcomes" },
-  ];
+  const navSections = useMemo(
+    () => [
+      { id: "intro", num: "00", label: "Intro" },
+      { id: "problem-space", num: "02", label: "Problem space" },
+      { id: "strategy", num: "03", label: isLexora ? "Product strategy & vision" : "Strategy" },
+      { id: "core-flows", num: "04", label: "Core flows" },
+      { id: "psychology", num: "05", label: "Module breakdown & psychology" },
+      { id: "outcomes", num: "06", label: "Outcomes" },
+    ],
+    [isLexora]
+  );
 
-  // Scrollspy to automatically highlight active section
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY + 180;
@@ -187,9 +145,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
   return (
     <div className="min-h-screen w-full font-sans bg-[#000000] text-[#ededed] selection:bg-neutral-800 selection:text-white">
       <ProjectCategoryPersistence projectId={project.id} />
-      {/* 1. TOP HEADER / NAVBAR (Exact same design and structure as home page) */}
       <header className="sticky top-0 z-40 w-full px-5 sm:px-8 py-3 flex items-center justify-between border-b backdrop-blur-md select-none transition-colors duration-300 border-neutral-800/80 bg-[#000000]/90">
-        {/* Logo brand on left */}
         <Link
           href="/"
           className="flex items-center select-none group"
@@ -207,7 +163,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
           </div>
         </Link>
 
-        {/* Right action & navigation items */}
         <div className="flex items-center gap-3 sm:gap-5 text-xs">
           <Link
             href="/#projects"
@@ -228,7 +183,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             Contact
           </Link>
 
-          {/* Search ⌘K Pill Button */}
           <Link
             href="/#projects"
             className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-900/90 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-white transition-all duration-200 cursor-pointer text-xs"
@@ -237,7 +191,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             <span>Search</span>
           </Link>
 
-          {/* Mobile TOC Drawer Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
@@ -250,16 +203,13 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
         </div>
       </header>
 
-      {/* MOBILE DRAWER OVERLAY */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
 
-          {/* Drawer Sheet */}
           <div
             className={`relative w-4/5 max-w-xs h-full p-5 shadow-2xl flex flex-col justify-between overflow-y-auto z-10 border-r ${
               "bg-[#000000] border-neutral-800 text-[#ededed]"
@@ -291,7 +241,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 <p className="text-xs text-neutral-500 font-normal">{brandSub}</p>
               </div>
 
-              {/* Navigation list */}
               <nav className="flex flex-col space-y-1">
                 {navSections.map((sec) => (
                   <button
@@ -312,7 +261,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 ))}
               </nav>
 
-
             </div>
 
             <div className="pt-4 border-t border-neutral-200/60 dark:border-neutral-800 text-[11px] text-neutral-400">
@@ -322,9 +270,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
         </div>
       )}
 
-      {/* DESKTOP ROOT WRAPPER */}
       <div className="flex min-h-screen relative w-full">
-        {/* DESKTOP SIDEBAR (EXPANDED OR FULLY COLLAPSED TO NUMBERS RAIL) */}
         <aside
           className={`hidden lg:flex flex-col justify-between border-r sticky top-[53px] h-[calc(100vh-53px)] z-30 shrink-0 transition-all duration-300 select-none ${
             isCollapsed ? "w-14 xl:w-16 px-2 py-4 items-center" : "w-64 xl:w-72 p-6"
@@ -337,7 +283,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
           {isCollapsed ? (
             /* COLLAPSED VIEW: Expand button at top, clickable section numbers in middle, home link at bottom */
             <>
-              {/* Top: Expand Button */}
               <div className="flex flex-col items-center gap-2 w-full shrink-0">
                 <button
                   type="button"
@@ -355,7 +300,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 <div className="w-5 h-px bg-neutral-800 my-1" />
               </div>
 
-              {/* Middle: Clickable Section Numbers */}
               <nav className="flex flex-col items-center gap-2.5 my-auto w-full py-2">
                 {navSections.map((sec) => {
                   const isActive = activeSection === sec.id;
@@ -381,7 +325,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 })}
               </nav>
 
-              {/* Bottom: Back to Projects Link */}
               <div className="shrink-0 flex flex-col items-center pt-2">
                 <Link
                   href="/#projects"
@@ -400,7 +343,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             /* EXPANDED VIEW: Home pill + Collapse button, Brand info, TOC list with labels, and disclaimer */
             <>
               <div className="flex flex-col gap-6 overflow-y-auto pr-1 scrollbar-thin">
-                {/* Header: Home pill + Collapse chevron */}
                 <div className="flex items-center justify-between">
                   <Link
                     href="/#projects"
@@ -413,7 +355,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     <span>← Home</span>
                   </Link>
 
-                  {/* Collapse Sidebar Button */}
                   <button
                     type="button"
                     onClick={() => setIsCollapsed(true)}
@@ -425,7 +366,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </button>
                 </div>
 
-                {/* Brand Title & Subtitle */}
                 <div className="pt-1">
                   <h2 className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white">
                     {brandTitle}
@@ -433,7 +373,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   <p className="text-xs text-neutral-500 font-normal mt-0.5">{brandSub}</p>
                 </div>
 
-                {/* Main Table of Contents List */}
                 <nav className="flex flex-col space-y-0.5">
                   {navSections.map((sec) => {
                     const isActive = activeSection === sec.id;
@@ -466,7 +405,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </nav>
               </div>
 
-              {/* Footer note */}
               <div className="pt-4 border-t border-neutral-200/70 dark:border-neutral-800 text-[11px] text-neutral-400 font-normal">
                 {disclaimerNote}
               </div>
@@ -474,20 +412,19 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
           )}
         </aside>
 
-        {/* MAIN EDITORIAL CONTENT AREA */}
         <main className="flex-1 flex flex-col min-w-0">
-          
 
-          {/* 00 INTRO / HERO SECTION (Matching User's Reference Screenshot) */}
           <section
             id="intro"
             className="w-full max-w-6xl mx-auto px-6 sm:px-10 lg:px-14 py-8 sm:py-12 lg:py-16"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              {/* Left Column: Heading, Subtitle & Metadata */}
               <div className="lg:col-span-7 flex flex-col justify-center">
-                {/* Big Instrument Serif Title */}
-                <h1
+                <RevealText
+                  as="h1"
+                  immediate
+                  delay={0.1}
+                  stagger={0.06}
                   className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-instrument leading-[1.08] tracking-tight ${
                     isLight ? "text-neutral-900" : "text-white"
                   }`}
@@ -500,9 +437,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       worth earning
                     </>
                   )}
-                </h1>
+                </RevealText>
 
-                {/* Subtitle / Value Proposition */}
                 <p
                   className={`text-base sm:text-lg leading-relaxed font-normal mt-6 max-w-xl ${
                     isLight ? "text-neutral-600" : "text-neutral-300"
@@ -513,7 +449,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     : "What if the reward after a UPI payment was one users chose, and every payment moved them closer to it? A concept for Paytm (or any UPI app) to turn scratch cards into something worth coming back for."}
                 </p>
 
-                {/* Metadata Row Grid */}
                 <div
                   className={`grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 pt-6 sm:pt-8 mt-6 sm:mt-10 border-t ${
                     isLight ? "border-neutral-200/80" : "border-neutral-800"
@@ -570,7 +505,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </p>
               </div>
 
-              {/* Right Column: Hero Product Mockup */}
               <div className="lg:col-span-5 flex items-center justify-center">
                 {isLexora ? (
                   /* Lexora Studio Plinth Mockup */
@@ -588,39 +522,28 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 ) : (
                   /* Paytm Exact UI Screen with iPhone Mockup (Matching user's reference image) */
                   <div className="relative w-full max-w-[260px] sm:max-w-[285px] aspect-[9/18.5] flex items-center justify-center select-none group">
-                    {/* Realistic iPhone Titanium Outer Chassis */}
                     <div className="relative w-full h-full rounded-[46px] sm:rounded-[50px] p-[2.5px] bg-gradient-to-b from-[#e2e8f0] via-[#cbd5e1] to-[#94a3b8] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.6)]">
-                      {/* Left Side Buttons: Action Button, Volume Up, Volume Down */}
                       <div className="absolute -left-[4.5px] top-20 w-[3px] h-5 bg-[#94a3b8] rounded-l-xs border-y border-l border-neutral-400/80 shadow-xs" />
                       <div className="absolute -left-[4.5px] top-28 w-[3px] h-9 bg-[#94a3b8] rounded-l-xs border-y border-l border-neutral-400/80 shadow-xs" />
                       <div className="absolute -left-[4.5px] top-40 w-[3px] h-9 bg-[#94a3b8] rounded-l-xs border-y border-l border-neutral-400/80 shadow-xs" />
 
-                      {/* Right Side Button: Power / Lock */}
                       <div className="absolute -right-[4.5px] top-26 w-[3px] h-13 bg-[#94a3b8] rounded-r-xs border-y border-r border-neutral-400/80 shadow-xs" />
 
-                      {/* Inner Black Bezel Frame */}
                       <div className="relative w-full h-full rounded-[43px] sm:rounded-[47px] p-[6px] sm:p-[7px] bg-black">
-                        {/* Phone Screen Glass with Exact Paytm Soft Mint Gradient */}
                         <div className="relative w-full h-full rounded-[37px] sm:rounded-[41px] overflow-hidden bg-gradient-to-b from-[#ebf8fa] via-[#e2f5f8] to-[#f4fcfe] flex flex-col justify-between">
-                          {/* Gentle circular background radial glow behind success badge */}
                           <div className="absolute top-24 left-1/2 -translate-x-1/2 w-40 h-40 bg-white/70 rounded-full blur-2xl pointer-events-none" />
 
-                          {/* Top Status Bar: 9:41, Dynamic Island, Signal / Wifi / Battery */}
                           <div className="relative z-20 w-full pt-2.5 px-5 sm:px-6 flex items-center justify-between text-neutral-900">
-                            {/* Time: 9:41 */}
                             <span className="text-[11px] sm:text-[12px] font-semibold tracking-tight text-neutral-900 font-sans">
                               9:41
                             </span>
 
-                            {/* Dynamic Island Capsule */}
                             <div className="absolute left-1/2 -translate-x-1/2 top-2 w-22 sm:w-24 h-5.5 sm:h-6 bg-black rounded-full flex items-center justify-between px-2.5 shadow-xs">
                               <div className="w-1.5 h-1.5 rounded-full bg-neutral-900" />
                               <div className="w-2 h-2 rounded-full bg-[#0a192f] border border-blue-900/60" />
                             </div>
 
-                            {/* Status Icons: Signal, Wifi, Battery */}
                             <div className="flex items-center gap-1.5 text-neutral-900">
-                              {/* Cellular Signal Bars */}
                               <svg className="w-3 h-2.5 fill-current" viewBox="0 0 16 12">
                                 <rect x="1" y="9" width="2" height="3" rx="0.5" />
                                 <rect x="5" y="6" width="2" height="6" rx="0.5" />
@@ -628,7 +551,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 <rect x="13" y="0" width="2" height="12" rx="0.5" />
                               </svg>
 
-                              {/* Wifi Icon */}
                               <svg className="w-3 h-2.5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24" strokeLinecap="round">
                                 <path d="M5 12.55a11 11 0 0 1 14.08 0" />
                                 <path d="M1.42 9a16 16 0 0 1 21.16 0" />
@@ -636,7 +558,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 <circle cx="12" cy="20" r="1" fill="currentColor" />
                               </svg>
 
-                              {/* Battery Icon with Fill */}
                               <div className="w-4.5 h-2.5 rounded-[3.5px] border border-neutral-900 p-[1.5px] flex items-center relative">
                                 <div className="w-full h-full bg-neutral-900 rounded-[1px]" />
                                 <div className="absolute -right-1 top-0.5 w-0.5 h-1 bg-neutral-900 rounded-r-xs" />
@@ -644,9 +565,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Middle Section: Paytm Wordmark Logo, Green Checkmark, ₹500, Paid to Fresh Basket Kirana */}
                           <div className="relative z-10 flex flex-col items-center justify-center text-center px-3 my-auto pt-1">
-                            {/* Official Paytm Brand Logo */}
                             <div className="mb-5 sm:mb-6">
                               <span className="text-xl sm:text-[22px] font-black tracking-tight select-none font-sans">
                                 <span className="text-[#002970]">Pay</span>
@@ -654,7 +573,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </span>
                             </div>
 
-                            {/* Circular Green Checkmark Badge */}
                             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#20bf6b] flex items-center justify-center shadow-lg shadow-emerald-500/25 mb-3 sm:mb-4 transition-transform duration-300 group-hover:scale-105">
                               <svg
                                 className="w-7 h-7 sm:w-8 sm:h-8 text-white stroke-white stroke-[3.2]"
@@ -667,25 +585,20 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </svg>
                             </div>
 
-                            {/* Payment Amount: ₹500 */}
                             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight font-sans">
                               ₹500
                             </h2>
 
-                            {/* Recipient Details: Paid to Fresh Basket Kirana */}
                             <p className="text-[11px] sm:text-xs font-semibold text-neutral-800 mt-1.5 font-sans tracking-tight">
                               Paid to Fresh Basket Kirana
                             </p>
 
-                            {/* Timestamp & UPI Reference */}
                             <p className="text-[9.5px] sm:text-[10px] text-neutral-500 mt-1 font-medium font-sans tracking-tight">
                               21 Aug, 08:00 PM · UPI Ref 63788203851
                             </p>
                           </div>
 
-                          {/* Bottom Section: Floating Reward Card Pill & Home Indicator */}
                           <div className="relative z-10 w-full flex flex-col items-center pb-2 px-3">
-                            {/* Floating Reward Card Pill: 🎁 You won a reward card */}
                             <div className="w-full max-w-[200px] sm:max-w-[215px] py-2 px-3 rounded-full bg-[#fef3c7] border border-[#fde68a] shadow-xs flex items-center justify-center gap-1.5 mb-5 sm:mb-6 transition-all duration-300 hover:bg-[#fef08a] cursor-pointer">
                               <span className="text-xs leading-none" role="img" aria-label="gift">
                                 🎁
@@ -695,7 +608,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </span>
                             </div>
 
-                            {/* Home Indicator Bar */}
                             <div className="w-24 sm:w-28 h-1 bg-black/80 rounded-full mx-auto mb-1" />
                           </div>
                         </div>
@@ -707,9 +619,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             </div>
           </section>
 
-
-
-          {/* 02 PROBLEM SPACE SECTION (01 for Lexora) */}
           <section
             id="problem-space"
             className={`w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-t ${
@@ -727,18 +636,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </span>
                 </div>
 
-                {/* Main Instrument Serif Heading */}
-                <h2
+                <RevealText
+                  as="h2"
                   className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight ${
                     isLight ? "text-neutral-900" : "text-white"
                   }`}
                 >
                   The problem space
-                </h2>
+                </RevealText>
 
-                {/* Side-by-side Product Goal & User Problem Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 mt-8">
-                  {/* Product goal card */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border transition-colors ${
                       isLight
@@ -758,7 +665,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </p>
                   </div>
 
-                  {/* User problem card */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border transition-colors ${
                       isLight
@@ -779,16 +685,13 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Storyboard Header */}
                 <div className="mt-12 mb-4">
                   <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 font-medium">
                     User Journey Storyboard
                   </span>
                 </div>
 
-                {/* Storyboard Grid Container */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-                  {/* LEXORA CARD 1 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -823,7 +726,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* LEXORA CARD 2 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -858,7 +760,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* LEXORA CARD 3 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -893,7 +794,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* LEXORA CARD 4 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -932,17 +832,17 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             ) : (
               /* Paytm Exact Matching Storyboard from User Screenshots */
               <div>
-                {/* Section Header with Controls */}
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-8 sm:mb-10">
                   <div>
-                    <h2
+                    <RevealText
+                      as="h2"
                       className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight ${
                         isLight ? "text-neutral-900" : "text-white"
                       }`}
                     >
                       Random rewards <br className="hidden sm:block" />
                       make users stop caring.
-                    </h2>
+                    </RevealText>
                     <p
                       className={`text-xs sm:text-sm lg:text-base leading-relaxed max-w-2xl mt-3 sm:mt-4 ${
                         isLight ? "text-neutral-600" : "text-neutral-400"
@@ -954,9 +854,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </p>
                   </div>
 
-                  {/* Top-Right Controls: Annotations Toggle & Replay Button */}
                   <div className="flex items-center gap-3 shrink-0 self-start lg:self-center mt-2 lg:mt-0">
-                    {/* Annotations Toggle */}
                     <button
                       type="button"
                       onClick={() => setShowPaytmStoryAnnotations(!showPaytmStoryAnnotations)}
@@ -970,7 +868,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-neutral-900 border-neutral-700 text-neutral-400 hover:text-neutral-200"
                       }`}
                     >
-                      {/* Pill toggle switch */}
                       <span
                         className={`w-7 h-4 rounded-full p-0.5 flex items-center transition-colors ${
                           showPaytmStoryAnnotations
@@ -983,7 +880,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       <span>Annotations</span>
                     </button>
 
-                    {/* Replay Button */}
                     <button
                       type="button"
                       onClick={handleReplayPaytmStory}
@@ -997,7 +893,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       <span>Replay</span>
                     </button>
 
-                    {/* Arrow navigation buttons */}
                     <div className="flex items-center gap-1.5 ml-1">
                       <button
                         type="button"
@@ -1031,15 +926,12 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* 5-Card Storyboard Continuous Carousel */}
                 <div
                   ref={paytmStoryContainerRef}
                   className="flex items-stretch gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none snap-x snap-mandatory scroll-smooth"
                   style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                 >
-                  {/* Card 1: Shriram pays */}
                   <div className="w-[280px] sm:w-[320px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-6 flex flex-col items-center justify-center border transition-all ${
                         isLight
@@ -1047,7 +939,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Floating White Profile Card */}
                       <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xl w-[190px] sm:w-[210px] flex flex-col items-center text-center border border-neutral-100">
                         <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full overflow-hidden relative shadow-md border-2 border-white mb-3">
                           <Image
@@ -1067,7 +958,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         Shriram pays
@@ -1078,9 +968,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 2: He gets a scratch card */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -1088,10 +976,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: iPhone Mockup */}
                       <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                         <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#e8f6f8] flex flex-col justify-between text-neutral-900">
-                          {/* Status Bar + Dynamic Island */}
                           <div className="pt-2 px-3 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-800 z-10 shrink-0">
                             <span>9:41</span>
                             <div className="w-13 h-3 bg-black rounded-full" />
@@ -1101,7 +987,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Paytm App Header Bar */}
                           <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                             <span className="text-xs text-neutral-700 font-bold">←</span>
                             <div className="flex items-center tracking-tight">
@@ -1111,18 +996,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             <span className="text-xs text-neutral-700 font-bold">⋮</span>
                           </div>
 
-                          {/* Recipient Details & Payment info */}
                           <div className="px-3 pt-1.5 text-center shrink-0">
                             <p className="text-[10px] font-bold text-neutral-900 leading-tight">Sumit Kumar Yadav</p>
                             <p className="text-[7.5px] text-neutral-500 leading-tight">UPI ID: q45289534@ybl</p>
-                            
+
                             <div className="flex items-center justify-center gap-1 my-1">
                               <span className="text-base sm:text-lg font-extrabold text-neutral-900">₹500</span>
                               <span className="w-3.5 h-3.5 rounded-full bg-[#10b981] text-white flex items-center justify-center text-[7px] font-bold">✓</span>
                             </div>
                             <p className="text-[6.5px] text-neutral-500">21 Aug, 08:00 PM • Ref. No: 63788203851</p>
 
-                            {/* 3 Action Buttons */}
                             <div className="flex items-center justify-center gap-1 mt-1.5">
                               <span className="text-[6.5px] font-medium bg-white/90 border border-neutral-200/80 rounded-full px-1.5 py-0.5 text-neutral-700">Check Balance</span>
                               <span className="text-[6.5px] font-medium bg-white/90 border border-neutral-200/80 rounded-full px-1.5 py-0.5 text-neutral-700">Pay Again</span>
@@ -1130,15 +1013,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Cyan separator line */}
                           <div className="w-full h-0.5 bg-[#00b9f5] mt-1.5 shrink-0" />
 
-                          {/* Bottom Sheet Scratch & Win Card */}
                           <div className="relative flex-1 bg-gradient-to-b from-[#f2fafd] to-white p-2.5 flex flex-col items-center justify-center overflow-hidden">
-                            {/* Sunburst rays effect */}
                             <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(circle,rgba(255,160,0,0.6)_10%,transparent_70%)]" />
 
-                            {/* Red Scratch Card */}
                             <div className="relative w-full max-w-[145px] aspect-[4/5] rounded-xl bg-gradient-to-b from-[#d9222a] to-[#990f14] shadow-md border border-red-400/40 p-2.5 flex flex-col items-center justify-center text-center text-white">
                               <span className="bg-white/90 text-neutral-800 text-[6.5px] font-bold px-2 py-0.5 rounded-full mb-3 shadow-xs">
                                 Congratulations
@@ -1149,7 +1028,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Bottom Nav Bar with Dark Blue Pill */}
                           <div className="pb-1.5 px-3 shrink-0">
                             <div className="bg-[#002970] text-white rounded-full py-1 px-3 flex items-center justify-around text-[7.5px] font-medium shadow-md">
                               <span className="flex items-center gap-0.5 text-[#00b9f5] font-semibold">⌂ Home</span>
@@ -1160,19 +1038,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotation */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                           showPaytmStoryAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
                         }`}
                       >
-                        {/* Connecting dotted line with arrowhead */}
                         <div className="flex items-center shrink-0">
                           <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                           <div className="w-4 sm:w-6 border-b border-dotted border-cyan-400 shrink-0" />
                           <span className="text-cyan-400 text-[10px] -ml-0.5">▶</span>
                         </div>
-                        {/* Annotation text */}
                         <div className="leading-tight">
                           <h5 className={`text-xs sm:text-[13px] font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                             Uncertain value
@@ -1184,7 +1059,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         He gets a scratch card
@@ -1195,9 +1069,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 3: He scratches it */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -1205,10 +1077,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: iPhone Mockup */}
                       <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                         <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#e8f6f8] flex flex-col justify-between text-neutral-900">
-                          {/* Status Bar + Dynamic Island */}
                           <div className="pt-2 px-3 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-800 z-10 shrink-0">
                             <span>9:41</span>
                             <div className="w-13 h-3 bg-black rounded-full" />
@@ -1218,7 +1088,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Paytm App Header Bar */}
                           <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                             <span className="text-xs text-neutral-700 font-bold">←</span>
                             <div className="flex items-center tracking-tight">
@@ -1228,7 +1097,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             <span className="text-xs text-neutral-700 font-bold">⋮</span>
                           </div>
 
-                          {/* Compact User Row */}
                           <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                             <div>
                               <p className="text-[9.5px] font-bold text-neutral-900 leading-tight">Sumit Kumar Yadav</p>
@@ -1240,7 +1108,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Your Rewards Bar with Coin Badges */}
                           <div className="mx-2.5 mt-1 px-2 py-1 bg-white/90 rounded-lg border border-neutral-200 flex items-center justify-between text-[7.5px] shrink-0">
                             <span className="font-bold text-neutral-800">Your Rewards</span>
                             <div className="flex items-center gap-1.5 font-bold">
@@ -1250,7 +1117,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Red Scratch Card with Subtitle */}
                           <div className="px-2.5 py-1.5 flex flex-col items-center shrink-0">
                             <div className="w-full max-w-[145px] aspect-[4/4.5] rounded-xl bg-gradient-to-b from-[#d9222a] to-[#990f14] shadow-md border border-red-400/40 p-2.5 flex flex-col items-center justify-center text-center text-white">
                               <span className="bg-white/90 text-neutral-800 text-[6.5px] font-bold px-2 py-0.5 rounded-full mb-2 shadow-xs">
@@ -1265,7 +1131,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Paytm Postpaid Banner */}
                           <div className="mx-2.5 mb-1 p-1.5 bg-white/95 rounded-lg border border-sky-200 flex items-center justify-between shrink-0">
                             <div className="text-left">
                               <span className="text-[6.5px] font-bold text-sky-600 uppercase block">Paytm Postpaid</span>
@@ -1277,7 +1142,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Bottom Nav Bar */}
                           <div className="pb-1.5 px-3 shrink-0">
                             <div className="bg-[#002970] text-white rounded-full py-1 px-3 flex items-center justify-around text-[7.5px] font-medium shadow-md">
                               <span className="flex items-center gap-0.5 text-[#00b9f5] font-semibold">⌂ Home</span>
@@ -1288,19 +1152,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotation */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                           showPaytmStoryAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
                         }`}
                       >
-                        {/* Connecting dotted line with arrowhead */}
                         <div className="flex items-center shrink-0">
                           <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                           <div className="w-4 sm:w-6 border-b border-dotted border-cyan-400 shrink-0" />
                           <span className="text-cyan-400 text-[10px] -ml-0.5">▶</span>
                         </div>
-                        {/* Annotation text */}
                         <div className="leading-tight">
                           <h5 className={`text-xs sm:text-[13px] font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                             No control
@@ -1312,7 +1173,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         He scratches it
@@ -1323,9 +1183,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 4: It doesn't suit him */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -1333,10 +1191,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: iPhone Mockup */}
                       <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                         <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#e8f6f8] flex flex-col justify-between text-neutral-900">
-                          {/* Status Bar + Dynamic Island */}
                           <div className="pt-2 px-3 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-800 z-10 shrink-0">
                             <span>9:41</span>
                             <div className="w-13 h-3 bg-black rounded-full" />
@@ -1346,7 +1202,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Paytm App Header Bar */}
                           <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                             <span className="text-xs text-neutral-700 font-bold">←</span>
                             <div className="flex items-center tracking-tight">
@@ -1356,7 +1211,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             <span className="text-xs text-neutral-700 font-bold">⋮</span>
                           </div>
 
-                          {/* Compact User Row */}
                           <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                             <div>
                               <p className="text-[9.5px] font-bold text-neutral-900 leading-tight">Sumit Kumar Yadav</p>
@@ -1368,7 +1222,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Your Rewards Bar */}
                           <div className="mx-2.5 mt-1 px-2 py-1 bg-white/90 rounded-lg border border-neutral-200 flex items-center justify-between text-[7.5px] shrink-0">
                             <span className="font-bold text-neutral-800">Your Rewards</span>
                             <div className="flex items-center gap-1.5 font-bold">
@@ -1378,15 +1231,12 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Revealed Coupon Card (Surrounded by dashed border) */}
                           <div className="px-2 py-1 flex flex-col items-center shrink-0">
                             <div className="w-full max-w-[155px] rounded-xl border border-dashed border-cyan-500/80 p-1 bg-white/60 shadow-sm">
-                              {/* Gold coin header */}
                               <div className="bg-[#fef3c7] text-[#92400e] text-[6.5px] font-bold py-0.5 px-2 rounded-t-md flex items-center justify-center gap-1">
                                 <span>🟡</span> You won 1 Gold Coin
                               </div>
 
-                              {/* GIVA coupon body */}
                               <div className="bg-white p-1.5 rounded-b-md border border-neutral-200 flex flex-col">
                                 <div className="flex items-center gap-1 mb-1">
                                   <div className="w-4 h-4 rounded-full border border-neutral-300 flex items-center justify-center text-[5.5px] font-serif font-black">
@@ -1413,7 +1263,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Paytm Postpaid Banner */}
                           <div className="mx-2.5 mb-1 p-1.5 bg-white/95 rounded-lg border border-sky-200 flex items-center justify-between shrink-0">
                             <div className="text-left">
                               <span className="text-[6.5px] font-bold text-sky-600 uppercase block">Paytm Postpaid</span>
@@ -1425,7 +1274,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Bottom Nav Bar */}
                           <div className="pb-1.5 px-3 shrink-0">
                             <div className="bg-[#002970] text-white rounded-full py-1 px-3 flex items-center justify-around text-[7.5px] font-medium shadow-md">
                               <span className="flex items-center gap-0.5 text-[#00b9f5] font-semibold">⌂ Home</span>
@@ -1436,19 +1284,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotation */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                           showPaytmStoryAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
                         }`}
                       >
-                        {/* Connecting dotted line with arrowhead */}
                         <div className="flex items-center shrink-0">
                           <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                           <div className="w-4 sm:w-6 border-b border-dotted border-cyan-400 shrink-0" />
                           <span className="text-cyan-400 text-[10px] -ml-0.5">▶</span>
                         </div>
-                        {/* Annotation text */}
                         <div className="leading-tight">
                           <h5 className={`text-xs sm:text-[13px] font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                             Irrelevant
@@ -1460,7 +1305,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         It doesn't suit him
@@ -1471,9 +1315,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 5: He closes the card */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-5 sm:p-6 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -1481,7 +1323,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: Dashed Frame with White Card */}
                       <div className="rounded-2xl border-2 border-dashed border-indigo-400/50 p-2 sm:p-3 shrink-0">
                         <div className="bg-white rounded-xl p-4 sm:p-5 shadow-xl w-[185px] sm:w-[210px] text-left border border-neutral-100 flex flex-col justify-between">
                           <div>
@@ -1501,19 +1342,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotation */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                           showPaytmStoryAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
                         }`}
                       >
-                        {/* Connecting dotted line with arrowhead */}
                         <div className="flex items-center shrink-0">
                           <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                           <div className="w-4 sm:w-6 border-b border-dotted border-cyan-400 shrink-0" />
                           <span className="text-cyan-400 text-[10px] -ml-0.5">▶</span>
                         </div>
-                        {/* Annotation text */}
                         <div className="leading-tight">
                           <h5 className={`text-xs sm:text-[13px] font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                             Ignored
@@ -1525,7 +1363,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         He closes the card
@@ -1537,9 +1374,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* 02.B THE PROBLEM SPACE (Business Goal, User Problem & 6-Panel Storyboard) */}
                 <div className="mt-14 sm:mt-18 pt-10 sm:pt-14 border-t border-neutral-800/80">
-                  {/* Heading */}
                   <h3
                     className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight mb-8 sm:mb-10 ${
                       isLight ? "text-neutral-900" : "text-white"
@@ -1548,9 +1383,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     The problem space
                   </h3>
 
-                  {/* Side-by-side Business Goal & User Problem Cards */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 mb-8 sm:mb-10">
-                    {/* Business goal card */}
                     <div
                       className={`p-6 sm:p-7 rounded-2xl border transition-colors ${
                         isLight
@@ -1570,7 +1403,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </p>
                     </div>
 
-                    {/* User problem card */}
                     <div
                       className={`p-6 sm:p-7 rounded-2xl border transition-colors ${
                         isLight
@@ -1591,7 +1423,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Subtle centered scroll arrows */}
                   <div className="flex items-center justify-center gap-3 mb-5">
                     <button
                       type="button"
@@ -1619,13 +1450,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </button>
                   </div>
 
-                  {/* 6-Panel Storyboard Continuous Carousel */}
                   <div
                     ref={sixPanelStoryboardRef}
                     className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-6 scrollbar-none snap-x snap-mandatory scroll-smooth"
                     style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                   >
-                    {/* Panel 1 */}
                     <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                       <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                         <Image
@@ -1644,7 +1473,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Panel 2 */}
                     <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                       <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                         <Image
@@ -1663,7 +1491,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Panel 3 */}
                     <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                       <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                         <Image
@@ -1682,7 +1509,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Panel 4 */}
                     <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                       <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                         <Image
@@ -1701,7 +1527,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Panel 5 */}
                     <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                       <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                         <Image
@@ -1720,7 +1545,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Panel 6 */}
                     <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                       <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                         <Image
@@ -1744,7 +1568,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             )}
           </section>
 
-          {/* 03 STRATEGY & VISION SECTION */}
           <section
             id="strategy"
             className={`w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-t ${
@@ -1762,18 +1585,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </span>
                 </div>
 
-                {/* Instrument Serif Title */}
-                <h2
+                <RevealText
+                  as="h2"
                   className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight ${
                     isLight ? "text-neutral-900" : "text-white"
                   }`}
                 >
                   Product strategy and vision
-                </h2>
+                </RevealText>
 
-                {/* 3-Step Strategy Progression Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 mt-8 relative">
-                  {/* Card 1 */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border transition-colors relative flex flex-col justify-between ${
                       isLight
@@ -1802,7 +1623,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 2 */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border transition-colors relative flex flex-col justify-between ${
                       isLight
@@ -1831,7 +1651,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 3 */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border transition-colors relative flex flex-col justify-between ${
                       isLight
@@ -1861,7 +1680,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Vision Storyboard Grid */}
                 <div className="mt-12 mb-4">
                   <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 font-medium">
                     The Connected Experience
@@ -1869,7 +1687,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-                  {/* LEXORA VISION 1 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -1905,7 +1722,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* LEXORA VISION 2 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -1941,7 +1757,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* LEXORA VISION 3 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -1977,7 +1792,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* LEXORA VISION 4 */}
                   <div className="flex flex-col">
                     <div
                       className={`w-full aspect-[4/3] rounded-xl overflow-hidden relative border transition-colors ${
@@ -2014,7 +1828,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Strategic Design Philosophy Callout Box */}
                 <div
                   className={`mt-10 p-6 sm:p-8 rounded-2xl border-l-4 transition-colors ${
                     isLight
@@ -2037,18 +1850,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             ) : (
               /* Paytm Exact Matching Strategy Section from User Screenshots */
               <div>
-                {/* Heading */}
-                <h2
+                <RevealText
+                  as="h2"
                   className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight mb-8 sm:mb-10 ${
                     isLight ? "text-neutral-900" : "text-white"
                   }`}
                 >
                   Product strategy and vision
-                </h2>
+                </RevealText>
 
-                {/* 3 Progression Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 relative mb-8 sm:mb-10">
-                  {/* Card 1: Choose */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border transition-colors relative flex flex-col justify-between ${
                       isLight
@@ -2076,13 +1887,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </p>
                     </div>
 
-                    {/* Desktop connector arrow */}
                     <div className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 text-neutral-500 text-sm select-none">
                       →
                     </div>
                   </div>
 
-                  {/* Card 2: Build */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border transition-colors relative flex flex-col justify-between ${
                       isLight
@@ -2110,13 +1919,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </p>
                     </div>
 
-                    {/* Desktop connector arrow */}
                     <div className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 text-neutral-500 text-sm select-none">
                       →
                     </div>
                   </div>
 
-                  {/* Card 3: Play (Dashed Border) */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl border-2 border-dashed transition-colors relative flex flex-col justify-between ${
                       isLight
@@ -2155,7 +1962,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Subtle Centered Scroll Arrows */}
                 <div className="flex items-center justify-center gap-3 mb-5">
                   <button
                     type="button"
@@ -2183,13 +1989,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </button>
                 </div>
 
-                {/* 6-Panel Strategy Storyboard Carousel */}
                 <div
                   ref={strategyCarouselRef}
                   className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-6 scrollbar-none snap-x snap-mandatory scroll-smooth"
                   style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                 >
-                  {/* Panel 1 */}
                   <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                     <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                       <Image
@@ -2208,7 +2012,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Panel 2 */}
                   <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                     <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                       <Image
@@ -2227,7 +2030,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Panel 3 */}
                   <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                     <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                       <Image
@@ -2246,7 +2048,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Panel 4 */}
                   <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                     <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                       <Image
@@ -2265,7 +2066,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Panel 5 */}
                   <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                     <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                       <Image
@@ -2284,7 +2084,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Panel 6 */}
                   <div className="w-[190px] sm:w-[220px] lg:w-[240px] shrink-0 snap-start flex flex-col">
                     <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-blue-900/30 bg-white shadow-sm">
                       <Image
@@ -2304,7 +2103,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Closing Design Philosophy Callout with Cyan Accent Line */}
                 <div className="mt-8 sm:mt-12 pt-2">
                   <div className="pl-4 sm:pl-5 border-l-2 border-cyan-400 py-0.5 max-w-3xl space-y-3">
                     <p
@@ -2327,14 +2125,12 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             )}
           </section>
 
-          {/* 04 CORE FLOWS SECTION */}
           <section
             id="core-flows"
             className={`w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-t transition-colors ${
               isLight ? "border-neutral-200/80" : "border-neutral-800"
             }`}
           >
-            {/* Main Header with Right-Side Arrow Controls */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8 sm:mb-10">
               <div>
                 <div className="flex items-center gap-2 mb-2">
@@ -2345,13 +2141,14 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     Core User Flows
                   </span>
                 </div>
-                <h2
+                <RevealText
+                  as="h2"
                   className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight tracking-tight ${
                     isLight ? "text-neutral-900" : "text-white"
                   }`}
                 >
                   {isLexora ? "Core user flows" : "The 3-Step Selection & Progress Loop"}
-                </h2>
+                </RevealText>
                 <p
                   className={`text-xs sm:text-sm mt-2 sm:mt-3 font-mono uppercase tracking-wider ${
                     isLight ? "text-neutral-500" : "text-neutral-400"
@@ -2363,7 +2160,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </p>
               </div>
 
-              {/* Left / Right Arrow Navigation Buttons */}
               <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
                 <button
                   type="button"
@@ -2398,7 +2194,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
 
 {isLexora ? (
               <>
-            {/* Sub-header Flow Overview Pill */}
             <div className={`p-4 sm:p-5 rounded-2xl border mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
               isLight ? "bg-neutral-50/80 border-neutral-200/90 text-neutral-800" : "bg-[#10141d]/80 border-[#1c2230] text-neutral-200"
             }`}>
@@ -2412,13 +2207,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
               </div>
             </div>
 
-            {/* Continuous Horizontal Flow Carousel with all 3 Screen Images + Outcomes */}
             <div
               ref={flowContainerRef}
               className="flex items-stretch gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none snap-x snap-mandatory scroll-smooth"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
-              {/* Card 1: Screen 1 — Ask community (Untitled design (2).png) */}
               <div
                 className={`w-[310px] sm:w-[370px] lg:w-[400px] shrink-0 snap-center rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between border transition-all duration-300 ${
                   isLight
@@ -2427,7 +2220,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5 sm:gap-3 relative min-h-[385px] sm:min-h-[440px]">
-                  {/* Phone Mockup Frame */}
                   <div className="relative w-[175px] sm:w-[215px] lg:w-[225px] h-[385px] sm:h-[440px] rounded-[26px] sm:rounded-[30px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 sm:border-[3px] border-[#292f40] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col">
                     <div className="relative w-full h-full rounded-[20px] sm:rounded-[24px] overflow-hidden bg-neutral-900">
                       <Image
@@ -2440,7 +2232,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Annotations Column for Ask Community */}
                   <div className="flex-1 min-w-[105px] sm:min-w-[125px] flex flex-col justify-around py-2 sm:py-3 space-y-2 sm:space-y-3">
                     <div className="flex items-start gap-1">
                       <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 mt-1 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
@@ -2496,7 +2287,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Bottom Caption */}
                 <div className={`mt-3 pt-2.5 sm:mt-4 sm:pt-3 border-t ${isLight ? "border-neutral-100" : "border-[#1c2230]"}`}>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[9.5px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
@@ -2512,7 +2302,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </div>
               </div>
 
-              {/* Card 2: Screen 2 — Case Desk (Untitled design (3).png) */}
               <div
                 className={`w-[310px] sm:w-[370px] lg:w-[400px] shrink-0 snap-center rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between border transition-all duration-300 ${
                   isLight
@@ -2521,7 +2310,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5 sm:gap-3 relative min-h-[385px] sm:min-h-[440px]">
-                  {/* Phone Mockup Frame */}
                   <div className="relative w-[175px] sm:w-[215px] lg:w-[225px] h-[385px] sm:h-[440px] rounded-[26px] sm:rounded-[30px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 sm:border-[3px] border-[#292f40] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col">
                     <div className="relative w-full h-full rounded-[20px] sm:rounded-[24px] overflow-hidden bg-neutral-900">
                       <Image
@@ -2534,7 +2322,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Annotations Column for Case Desk */}
                   <div className="flex-1 min-w-[105px] sm:min-w-[125px] flex flex-col justify-around py-3 space-y-3 sm:space-y-4">
                     <div className="flex items-start gap-1">
                       <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 mt-1 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
@@ -2577,7 +2364,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Bottom Caption */}
                 <div className={`mt-3 pt-2.5 sm:mt-4 sm:pt-3 border-t ${isLight ? "border-neutral-100" : "border-[#1c2230]"}`}>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[9.5px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
@@ -2593,7 +2379,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </div>
               </div>
 
-              {/* Card 3: Screen 3 — Case Status History (Untitled design (4).png) */}
               <div
                 className={`w-[310px] sm:w-[370px] lg:w-[400px] shrink-0 snap-center rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between border transition-all duration-300 ${
                   isLight
@@ -2602,7 +2387,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5 sm:gap-3 relative min-h-[385px] sm:min-h-[440px]">
-                  {/* Phone Mockup Frame */}
                   <div className="relative w-[175px] sm:w-[215px] lg:w-[225px] h-[385px] sm:h-[440px] rounded-[26px] sm:rounded-[30px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 sm:border-[3px] border-[#292f40] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col">
                     <div className="relative w-full h-full rounded-[20px] sm:rounded-[24px] overflow-hidden bg-neutral-900">
                       <Image
@@ -2615,7 +2399,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Annotations Column for Case Status History */}
                   <div className="flex-1 min-w-[105px] sm:min-w-[125px] flex flex-col justify-around py-2 sm:py-3 space-y-2 sm:space-y-3">
                     <div className="flex items-start gap-1">
                       <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 mt-1 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
@@ -2671,7 +2454,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Bottom Caption */}
                 <div className={`mt-3 pt-2.5 sm:mt-4 sm:pt-3 border-t ${isLight ? "border-neutral-100" : "border-[#1c2230]"}`}>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[9.5px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
@@ -2687,7 +2469,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </div>
               </div>
 
-              {/* Card 4: Flow 01 Outcome Card (Case management) */}
               <div
                 className={`w-[310px] sm:w-[370px] lg:w-[400px] shrink-0 snap-center rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between border transition-all duration-300 ${
                   isLight
@@ -2704,7 +2485,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       Managing an ongoing case
                     </h4>
 
-                    {/* Checklist */}
                     <div className="space-y-3 sm:space-y-4">
                       <div className="flex items-start gap-2 sm:gap-2.5">
                         <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-[9px] sm:text-[10px] font-bold">
@@ -2760,7 +2540,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                 </div>
               </div>
 
-              {/* Card 5: Flow 02 Outcome Card (Ask Community) */}
               <div
                 className={`w-[310px] sm:w-[370px] lg:w-[400px] shrink-0 snap-center rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between border transition-all duration-300 ${
                   isLight
@@ -2777,7 +2556,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       Asking legal questions freely
                     </h4>
 
-                    {/* Checklist */}
                     <div className="space-y-3 sm:space-y-4">
                       <div className="flex items-start gap-2 sm:gap-2.5">
                         <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-[9px] sm:text-[10px] font-bold">
@@ -2837,7 +2615,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             ) : (
               /* Paytm Exact Core User Flows Matching User Screenshot */
               <div>
-                {/* Flow 1 Header: First-time user (Onboarding) */}
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-8 sm:mb-10">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
@@ -2863,9 +2640,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </p>
                   </div>
 
-                  {/* Top-Right Controls: Annotations Toggle & Replay */}
                   <div className="flex items-center gap-3 shrink-0 self-start lg:self-center mt-2 lg:mt-0">
-                    {/* Annotations Toggle */}
                     <button
                       type="button"
                       onClick={() => setShowAnnotations(!showAnnotations)}
@@ -2891,7 +2666,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       <span>Annotations</span>
                     </button>
 
-                    {/* Replay Button */}
                     <button
                       type="button"
                       onClick={() => scrollToFlowStep(0)}
@@ -2907,15 +2681,12 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* 5-Card Continuous Flow Carousel */}
                 <div
                   ref={flowContainerRef}
                   className="flex items-stretch gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none snap-x snap-mandatory scroll-smooth"
                   style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                 >
-                  {/* Card 1: He's told he can choose */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -2923,10 +2694,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: iPhone Mockup */}
                       <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                         <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#e8f6f8] flex flex-col justify-between text-neutral-900">
-                          {/* Status Bar + Dynamic Island */}
                           <div className="pt-2 px-3 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-800 z-10 shrink-0">
                             <span>9:41</span>
                             <div className="w-13 h-3 bg-black rounded-full" />
@@ -2936,7 +2705,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Paytm App Header Bar */}
                           <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                             <span className="text-xs text-neutral-700 font-bold">←</span>
                             <div className="flex items-center tracking-tight">
@@ -2946,18 +2714,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             <span className="text-xs text-neutral-700 font-bold">⋮</span>
                           </div>
 
-                          {/* Recipient Details & Payment info */}
                           <div className="px-3 pt-1 text-center shrink-0">
                             <p className="text-[10px] font-bold text-neutral-900 leading-tight">Sumit Kumar Yadav</p>
                             <p className="text-[7.5px] text-neutral-500 leading-tight">UPI ID: q45289534@ybl</p>
-                            
+
                             <div className="flex items-center justify-center gap-1 my-1">
                               <span className="text-base sm:text-lg font-extrabold text-neutral-900">₹500</span>
                               <span className="w-3.5 h-3.5 rounded-full bg-[#10b981] text-white flex items-center justify-center text-[7px] font-bold">✓</span>
                             </div>
                             <p className="text-[6.5px] text-neutral-500">21 Aug, 08:00 PM • Ref. No: 63788203851</p>
 
-                            {/* 3 Action Buttons */}
                             <div className="flex items-center justify-center gap-1 mt-1">
                               <span className="text-[6.5px] font-medium bg-white/90 border border-neutral-200/80 rounded-full px-1.5 py-0.5 text-neutral-700">Check Balance</span>
                               <span className="text-[6.5px] font-medium bg-white/90 border border-neutral-200/80 rounded-full px-1.5 py-0.5 text-neutral-700">Pay Again</span>
@@ -2965,10 +2731,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Cyan separator line */}
                           <div className="w-full h-0.5 bg-[#00b9f5] mt-1 shrink-0" />
 
-                          {/* Bottom Sheet: Reward Card Selection Banner */}
                           <div className="relative flex-1 bg-gradient-to-b from-[#fffbeb] to-white p-2 flex flex-col items-center justify-center overflow-hidden">
                             <div className="w-full max-w-[155px] rounded-xl bg-white/95 border border-amber-200 p-2 shadow-sm text-center flex flex-col items-center">
                               <span className="text-[6.5px] font-mono font-bold tracking-wider text-amber-800 uppercase">
@@ -2981,7 +2745,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 1 of 1 at your choice · Instant reward
                               </p>
 
-                              {/* Fanned Cards Graphic */}
                               <div className="relative w-full h-15 my-1 flex items-center justify-center">
                                 <div className="absolute w-12 h-13 rounded-lg bg-gradient-to-b from-[#d9222a] to-[#990f14] shadow-sm transform -rotate-12 -translate-x-3.5 border border-red-400/40" />
                                 <div className="absolute w-12 h-13 rounded-lg bg-gradient-to-b from-[#d9222a] to-[#990f14] shadow-sm transform rotate-12 translate-x-3.5 border border-red-400/40" />
@@ -2991,14 +2754,12 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 </div>
                               </div>
 
-                              {/* Select Reward Button */}
                               <div className="bg-[#00b9f5] text-white text-[7px] font-bold py-1 px-2.5 rounded-full w-full text-center shadow-xs">
                                 Select the reward you want
                               </div>
                             </div>
                           </div>
 
-                          {/* Bottom Nav Bar */}
                           <div className="pb-1.5 px-3 shrink-0">
                             <div className="bg-[#002970] text-white rounded-full py-1 px-3 flex items-center justify-around text-[7.5px] font-medium shadow-md">
                               <span className="flex items-center gap-0.5 text-[#00b9f5] font-semibold">⌂ Home</span>
@@ -3009,7 +2770,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotation */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                           showAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -3031,7 +2791,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         He's told he can choose
@@ -3042,9 +2801,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 2: Real offers, side by side */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -3052,10 +2809,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: iPhone Mockup */}
                       <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                         <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#0d111a] flex flex-col justify-between text-white p-2">
-                          {/* Status Bar + Dynamic Island */}
                           <div className="pt-1 px-1 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-300 z-10 shrink-0">
                             <span>9:41</span>
                             <div className="w-13 h-3 bg-black rounded-full" />
@@ -3065,7 +2820,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Close button + Header */}
                           <div className="pt-1 px-1 flex items-center justify-between shrink-0">
                             <span className="text-neutral-400 text-xs">✕</span>
                           </div>
@@ -3079,9 +2833,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </p>
                           </div>
 
-                          {/* Reward Cards Carousel inside Phone */}
                           <div className="relative flex items-center justify-center my-auto overflow-hidden">
-                            {/* Center active card: boAt Rockerz */}
                             <div className="w-[135px] bg-white rounded-xl p-2 text-neutral-900 shadow-xl border border-neutral-200 relative z-10 flex flex-col">
                               <div className="flex items-center gap-1 mb-1">
                                 <div className="w-3.5 h-3.5 rounded-full border border-neutral-300 flex items-center justify-center text-[5px] font-bold text-red-600">
@@ -3106,11 +2858,9 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Peeking Next Card on Right */}
                             <div className="absolute -right-16 w-[70px] h-[115px] bg-white/20 rounded-xl border border-neutral-700/60 p-1 backdrop-blur-xs opacity-60" />
                           </div>
 
-                          {/* Carousel dots & chevrons */}
                           <div className="flex items-center justify-center gap-1.5 text-[7px] text-neutral-400 shrink-0">
                             <span>‹</span>
                             <span className="w-1.5 h-1.5 rounded-full bg-white" />
@@ -3119,7 +2869,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             <span>›</span>
                           </div>
 
-                          {/* Terms first & Continue button */}
                           <div className="mt-1 pt-1 text-center shrink-0">
                             <span className="text-[6.5px] text-neutral-400 underline block mb-1">
                               *View terms for boAt
@@ -3131,13 +2880,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotations Column (2 callouts) */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex flex-col justify-around h-[360px] py-2 transition-opacity duration-300 ${
                           showAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
                         }`}
                       >
-                        {/* Annotation 1: One clear ask */}
                         <div className="flex items-center gap-1.5 sm:gap-2">
                           <div className="flex items-center shrink-0">
                             <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
@@ -3154,7 +2901,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Annotation 2: Terms first */}
                         <div className="flex items-center gap-1.5 sm:gap-2">
                           <div className="flex items-center shrink-0">
                             <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
@@ -3173,7 +2919,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         Real offers, side by side
@@ -3184,9 +2929,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 3: He picks one */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -3194,10 +2937,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: iPhone Mockup */}
                       <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                         <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#0d111a] flex flex-col justify-between text-white p-2">
-                          {/* Status Bar + Dynamic Island */}
                           <div className="pt-1 px-1 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-300 z-10 shrink-0">
                             <span>9:41</span>
                             <div className="w-13 h-3 bg-black rounded-full" />
@@ -3207,7 +2948,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Close button */}
                           <div className="pt-1 px-1 flex items-center justify-between shrink-0">
                             <span className="text-neutral-400 text-xs">✕</span>
                           </div>
@@ -3221,7 +2961,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </p>
                           </div>
 
-                          {/* Selected Card with Gold Highlight */}
                           <div className="relative flex items-center justify-center my-auto overflow-hidden">
                             <div className="w-[135px] bg-white rounded-xl p-2 text-neutral-900 shadow-xl border-2 border-amber-400 relative z-10 flex flex-col ring-2 ring-amber-400/40">
                               <div className="flex items-center gap-1 mb-1">
@@ -3248,7 +2987,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Carousel dots */}
                           <div className="flex items-center justify-center gap-1.5 text-[7px] text-neutral-400 shrink-0">
                             <span>‹</span>
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
@@ -3257,7 +2995,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             <span>›</span>
                           </div>
 
-                          {/* Terms link & Confirm Button */}
                           <div className="mt-1 pt-1 text-center shrink-0">
                             <span className="text-[6.5px] text-neutral-400 underline block mb-1">
                               *View terms for boAt
@@ -3269,7 +3006,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotation */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                           showAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -3291,7 +3027,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         He picks one
@@ -3302,9 +3037,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 4: Unlocked, ready to claim */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
                         isLight
@@ -3312,13 +3045,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Left: iPhone Mockup */}
                       <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                         <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-gradient-to-b from-[#1d4ed8] via-[#2563eb] to-[#1e40af] flex flex-col justify-between text-white p-2">
-                          {/* Radial rays overlay */}
                           <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(circle,rgba(255,255,255,0.8)_10%,transparent_70%)]" />
 
-                          {/* Status Bar + Dynamic Island */}
                           <div className="pt-1 px-1 flex items-center justify-between text-[8px] font-sans font-semibold text-white/90 z-10 shrink-0">
                             <span>9:41</span>
                             <div className="w-13 h-3 bg-black rounded-full" />
@@ -3328,7 +3058,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Close button + coin badge */}
                           <div className="pt-1 px-1 flex items-center justify-between shrink-0 relative z-10">
                             <span className="text-white/80 text-xs">✕</span>
                             <span className="bg-[#fef3c7] text-[#78350f] text-[6px] font-bold py-0.5 px-2 rounded-full shadow-xs">
@@ -3337,7 +3066,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             <span className="w-3" />
                           </div>
 
-                          {/* White Coupon Card */}
                           <div className="w-[130px] bg-white rounded-xl p-2 text-neutral-900 shadow-xl border border-neutral-200 mx-auto my-1 relative z-10 flex flex-col">
                             <div className="w-full h-11 relative rounded overflow-hidden bg-neutral-100 mb-1">
                               <Image
@@ -3354,7 +3082,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </p>
                           </div>
 
-                          {/* Guaranteed Reward Banner */}
                           <div className="w-[145px] mx-auto border border-dashed border-blue-300/60 rounded-xl p-2 text-center relative z-10 my-auto bg-blue-900/30 backdrop-blur-2xs">
                             <span className="text-[5.5px] font-mono font-bold tracking-widest text-blue-200 uppercase block">
                               YOUR PICK, GUARANTEED
@@ -3370,7 +3097,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </p>
                           </div>
 
-                          {/* Claim Reward Button */}
                           <div className="mt-auto pt-1 relative z-10 shrink-0">
                             <div className="bg-[#f59e0b] text-neutral-950 font-bold rounded-full py-1.5 text-[8px] w-full text-center shadow-lg">
                               Claim reward
@@ -3379,7 +3105,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Right: Annotation */}
                       <div
                         className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                           showAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -3401,7 +3126,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         Unlocked, ready to claim
@@ -3412,9 +3136,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Card 5: Outcome */}
                   <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
-                    {/* Top frame */}
                     <div
                       className={`h-[450px] sm:h-[480px] rounded-3xl p-5 sm:p-6 flex items-center justify-center border transition-all relative overflow-hidden ${
                         isLight
@@ -3422,7 +3144,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           : "bg-[#0b0e17] border-[#1c2230]"
                       }`}
                     >
-                      {/* Floating White Outcome Card */}
                       <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xl w-[210px] sm:w-[230px] text-left border border-neutral-100 flex flex-col justify-between">
                         <div>
                           <span className="text-[8.5px] sm:text-[9px] font-mono font-bold tracking-wider text-emerald-600 uppercase block mb-1.5">
@@ -3432,7 +3153,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             The reward they picked, ready to claim
                           </h4>
 
-                          {/* Checklist */}
                           <div className="space-y-2.5 my-2">
                             <div className="flex items-start gap-1.5">
                               <span className="text-emerald-600 text-xs font-bold shrink-0 mt-0.5">✓</span>
@@ -3466,7 +3186,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Bottom Caption */}
                     <div className="mt-3.5 space-y-1">
                       <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                         Outcome
@@ -3478,7 +3197,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Step Progress / Timeline Bar */}
                 <div className="mt-6 pt-6 border-t border-neutral-800/80 flex items-center justify-between gap-2 max-w-4xl mx-auto">
                   <button
                     type="button"
@@ -3493,10 +3211,9 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     <span className="text-xs select-none">‹</span>
                   </button>
 
-                  {/* Horizontal Timeline Track */}
                   <div className="flex-1 flex items-center justify-between px-2 sm:px-6 relative">
                     <div className="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-0.5 bg-neutral-800 -z-0" />
-                    
+
                     {["Card won", "Browse", "Select", "Claim", "Outcome"].map((step, idx) => (
                       <button
                         key={step}
@@ -3538,9 +3255,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </button>
                 </div>
 
-                {/* Flow 2: Returning user (Activation) Complete Sequence */}
                 <div className="mt-14 sm:mt-18 pt-10 sm:pt-14 border-t border-neutral-800/80">
-                  {/* Header Row with Controls */}
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-8 sm:mb-10">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
@@ -3566,9 +3281,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </p>
                     </div>
 
-                    {/* Top-Right Controls */}
                     <div className="flex items-center gap-3 shrink-0 self-start lg:self-center mt-2 lg:mt-0">
-                      {/* Annotations Toggle */}
                       <button
                         type="button"
                         onClick={() => setShowReturningAnnotations(!showReturningAnnotations)}
@@ -3594,7 +3307,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         <span>Annotations</span>
                       </button>
 
-                      {/* Replay Button */}
                       <button
                         type="button"
                         onClick={() => scrollToReturningStep(0)}
@@ -3610,13 +3322,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* 7-Card Continuous Flow Carousel */}
                   <div
                     ref={returningFlowContainerRef}
                     className="flex items-stretch gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none snap-x snap-mandatory scroll-smooth"
                     style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                   >
-                    {/* Card 1: Payment 1 starts progress */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
@@ -3625,10 +3335,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* Phone Mockup */}
                         <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                           <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#e8f6f8] flex flex-col justify-between text-neutral-900">
-                            {/* Status Bar */}
                             <div className="pt-2 px-3 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-800 z-10 shrink-0">
                               <span>9:41</span>
                               <div className="w-13 h-3 bg-black rounded-full" />
@@ -3638,7 +3346,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Header */}
                             <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                               <span className="text-xs text-neutral-700 font-bold">←</span>
                               <div className="flex items-center tracking-tight">
@@ -3648,7 +3355,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               <span className="text-xs text-neutral-700 font-bold">⋮</span>
                             </div>
 
-                            {/* Payment Info */}
                             <div className="px-3 pt-1 text-center shrink-0">
                               <p className="text-[10px] font-bold text-neutral-900 leading-tight">Fresh Basket Kirana</p>
                               <p className="text-[7.5px] text-neutral-500 leading-tight">UPI ID: freshbasket@ybl</p>
@@ -3667,7 +3373,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
 
                             <div className="w-full h-0.5 bg-[#00b9f5] mt-1 shrink-0" />
 
-                            {/* Bottom Sheet: Half way to reward card */}
                             <div className="relative flex-1 bg-gradient-to-b from-[#fffbeb] to-white p-2 flex flex-col items-center justify-center overflow-hidden">
                               <div className="w-full max-w-[155px] rounded-xl bg-white/95 border border-amber-200 p-2 shadow-sm text-center flex flex-col items-center">
                                 <span className="text-[6.5px] font-mono font-bold tracking-wider text-amber-800 uppercase">
@@ -3680,7 +3385,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                   1 of 2 payments complete · Unlock next payment
                                 </p>
 
-                                {/* Fanned cards */}
                                 <div className="relative w-full h-15 my-1 flex items-center justify-center">
                                   <div className="absolute w-12 h-13 rounded-lg bg-gradient-to-b from-[#d9222a] to-[#990f14] shadow-sm transform -rotate-12 -translate-x-3.5 border border-red-400/40" />
                                   <div className="absolute w-12 h-13 rounded-lg bg-gradient-to-b from-[#d9222a] to-[#990f14] shadow-sm transform rotate-12 translate-x-3.5 border border-red-400/40" />
@@ -3696,7 +3400,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Bottom Nav */}
                             <div className="pb-1.5 px-3 shrink-0">
                               <div className="bg-[#002970] text-white rounded-full py-1 px-3 flex items-center justify-around text-[7.5px] font-medium shadow-md">
                                 <span className="flex items-center gap-0.5 text-[#00b9f5] font-semibold">⌂ Home</span>
@@ -3707,7 +3410,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Right: Annotation */}
                         <div
                           className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                             showReturningAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -3729,7 +3431,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Bottom Caption */}
                       <div className="mt-3.5 space-y-1">
                         <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Payment 1 starts progress
@@ -3740,7 +3441,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 2: He chooses the next reward */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-center border transition-all relative overflow-hidden ${
@@ -3749,7 +3449,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* Phone Mockup */}
                         <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                           <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#0d111a] flex flex-col justify-between text-white p-2">
                             <div className="pt-1 px-1 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-300 z-10 shrink-0">
@@ -3774,7 +3473,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </p>
                             </div>
 
-                            {/* GIVA Reward Card in Center */}
                             <div className="relative flex items-center justify-center my-auto overflow-hidden">
                               <div className="w-[135px] bg-white rounded-xl p-2 text-neutral-900 shadow-xl border border-neutral-200 relative z-10 flex flex-col">
                                 <div className="flex items-center gap-1 mb-1">
@@ -3823,7 +3521,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Bottom Caption */}
                       <div className="mt-3.5 space-y-1">
                         <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           He chooses the next reward
@@ -3834,7 +3531,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 3: 1 of 2 payments */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
@@ -3843,7 +3539,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* Phone Mockup */}
                         <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                           <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-gradient-to-b from-[#1d4ed8] via-[#2563eb] to-[#1e40af] flex flex-col justify-between text-white p-2">
                             <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(circle,rgba(255,255,255,0.8)_10%,transparent_70%)]" />
@@ -3861,7 +3556,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               <span className="text-white/80 text-xs">✕</span>
                             </div>
 
-                            {/* Half-locked Card */}
                             <div className="w-[135px] bg-white rounded-xl p-2 text-neutral-900 shadow-xl border border-neutral-200 mx-auto my-1 relative z-10 flex flex-col">
                               <div className="w-full h-11 relative rounded overflow-hidden bg-neutral-100 mb-1">
                                 <Image
@@ -3884,7 +3578,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* 50% Banner */}
                             <div className="w-[145px] mx-auto border border-dashed border-blue-300/60 rounded-xl p-2 text-center relative z-10 my-auto bg-blue-900/30 backdrop-blur-2xs">
                               <span className="text-[5.5px] font-mono font-bold tracking-widest text-amber-300 uppercase block">
                                 HALF UNLOCKED
@@ -3908,7 +3601,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Right: Annotation */}
                         <div
                           className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                             showReturningAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -3930,7 +3622,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Bottom Caption */}
                       <div className="mt-3.5 space-y-1">
                         <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           1 of 2 payments
@@ -3941,7 +3632,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 4: A reminder on Home */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
@@ -3950,10 +3640,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* Phone Mockup: Paytm Home Screen */}
                         <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                           <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#f4f7fb] flex flex-col justify-between text-neutral-900">
-                            {/* Status Bar */}
                             <div className="pt-2 px-3 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-800 z-10 shrink-0">
                               <span>9:41</span>
                               <div className="w-13 h-3 bg-black rounded-full" />
@@ -3963,7 +3651,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Home Header */}
                             <div className="px-2.5 pt-1 flex items-center justify-between shrink-0">
                               <div className="flex items-center gap-1.5">
                                 <div className="w-6 h-6 rounded-full overflow-hidden relative border border-neutral-300">
@@ -3977,12 +3664,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               <span className="text-[10px] text-neutral-600">🔔</span>
                             </div>
 
-                            {/* Search bar */}
                             <div className="mx-2.5 my-1 bg-white border border-neutral-200 rounded-lg px-2 py-0.5 text-[7px] text-neutral-400 flex items-center gap-1">
                               <span>🔍</span> Search by name, number or UPI ID
                             </div>
 
-                            {/* Quick action grid */}
                             <div className="grid grid-cols-4 gap-1 px-2.5 my-1 text-center">
                               {["Scan QR", "To Mobile", "To Bank", "UPI Apps"].map((action) => (
                                 <div key={action} className="bg-white rounded-lg p-1 border border-neutral-200/80 shadow-2xs flex flex-col items-center">
@@ -3992,7 +3677,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               ))}
                             </div>
 
-                            {/* Pinned Progress Card on Home */}
                             <div className="mx-2.5 p-2 rounded-xl bg-gradient-to-r from-[#1e3a8a] to-[#1e40af] text-white shadow-md border border-blue-400/30">
                               <div className="flex items-center justify-between">
                                 <span className="text-[5.5px] font-mono font-bold uppercase tracking-wider text-amber-300">
@@ -4009,7 +3693,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Recent payments */}
                             <div className="px-2.5 py-1 text-left shrink-0">
                               <span className="text-[6.5px] font-bold text-neutral-500 uppercase block mb-0.5">Recent payments</span>
                               <div className="bg-white rounded-lg p-1.5 border border-neutral-200/80 space-y-1">
@@ -4023,7 +3706,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Bottom Nav */}
                             <div className="pb-1.5 px-3 shrink-0">
                               <div className="bg-[#002970] text-white rounded-full py-1 px-3 flex items-center justify-around text-[7.5px] font-medium shadow-md">
                                 <span className="flex items-center gap-0.5 text-[#00b9f5] font-semibold">⌂ Home</span>
@@ -4034,7 +3716,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Right: Annotations Column */}
                         <div
                           className={`flex-1 min-w-[110px] sm:min-w-[130px] flex flex-col justify-around h-[360px] py-2 transition-opacity duration-300 ${
                             showReturningAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -4074,7 +3755,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Bottom Caption */}
                       <div className="mt-3.5 space-y-1">
                         <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           A reminder on Home
@@ -4085,7 +3765,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 5: Payment 2 completes it */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
@@ -4094,10 +3773,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* Phone Mockup: Chai Point Café */}
                         <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                           <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#e8f6f8] flex flex-col justify-between text-neutral-900">
-                            {/* Status Bar */}
                             <div className="pt-2 px-3 flex items-center justify-between text-[8px] font-sans font-semibold text-neutral-800 z-10 shrink-0">
                               <span>9:41</span>
                               <div className="w-13 h-3 bg-black rounded-full" />
@@ -4107,7 +3784,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Header */}
                             <div className="px-3 pt-1 flex items-center justify-between shrink-0">
                               <span className="text-xs text-neutral-700 font-bold">←</span>
                               <div className="flex items-center tracking-tight">
@@ -4117,7 +3793,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               <span className="text-xs text-neutral-700 font-bold">⋮</span>
                             </div>
 
-                            {/* Payment Info */}
                             <div className="px-3 pt-1 text-center shrink-0">
                               <p className="text-[10px] font-bold text-neutral-900 leading-tight">Chai Point Café</p>
                               <p className="text-[7.5px] text-neutral-500 leading-tight">UPI ID: chaipoint@ybl</p>
@@ -4136,7 +3811,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
 
                             <div className="w-full h-0.5 bg-[#00b9f5] mt-1 shrink-0" />
 
-                            {/* Completed Card Bottom Sheet */}
                             <div className="relative flex-1 bg-gradient-to-b from-[#ecfdf5] to-white p-2 flex flex-col items-center justify-center overflow-hidden">
                               <div className="w-full max-w-[155px] rounded-xl bg-white/95 border border-emerald-200 p-2 shadow-sm text-center flex flex-col items-center">
                                 <span className="text-[6.5px] font-mono font-bold tracking-wider text-emerald-800 uppercase">
@@ -4162,7 +3836,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Bottom Nav */}
                             <div className="pb-1.5 px-3 shrink-0">
                               <div className="bg-[#002970] text-white rounded-full py-1 px-3 flex items-center justify-around text-[7.5px] font-medium shadow-md">
                                 <span className="flex items-center gap-0.5 text-[#00b9f5] font-semibold">⌂ Home</span>
@@ -4173,7 +3846,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Right: Annotation */}
                         <div
                           className={`flex-1 min-w-[110px] sm:min-w-[130px] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
                             showReturningAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -4195,7 +3867,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Bottom Caption */}
                       <div className="mt-3.5 space-y-1">
                         <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Payment 2 completes it
@@ -4206,7 +3877,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 6: Ready to claim */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-center border transition-all relative overflow-hidden ${
@@ -4215,7 +3885,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* Phone Mockup: Fully Unlocked Celebration */}
                         <div className="w-[185px] sm:w-[210px] h-[415px] sm:h-[440px] rounded-[28px] sm:rounded-[32px] p-[4px] sm:p-[5px] bg-[#11131a] border-2 border-[#2b3345] shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0 overflow-hidden flex flex-col relative select-none">
                           <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-gradient-to-b from-[#1d4ed8] via-[#2563eb] to-[#1e40af] flex flex-col justify-between text-white p-2">
                             <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(circle,rgba(255,255,255,0.8)_10%,transparent_70%)]" />
@@ -4237,7 +3906,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               <span className="w-3" />
                             </div>
 
-                            {/* White Coupon Card */}
                             <div className="w-[130px] bg-white rounded-xl p-2 text-neutral-900 shadow-xl border border-neutral-200 mx-auto my-1 relative z-10 flex flex-col">
                               <div className="w-full h-11 relative rounded overflow-hidden bg-neutral-100 mb-1">
                                 <Image
@@ -4254,7 +3922,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </p>
                             </div>
 
-                            {/* Guaranteed Reward Banner */}
                             <div className="w-[145px] mx-auto border border-dashed border-blue-300/60 rounded-xl p-2 text-center relative z-10 my-auto bg-blue-900/30 backdrop-blur-2xs">
                               <span className="text-[5.5px] font-mono font-bold tracking-widest text-amber-300 uppercase block">
                                 FULLY UNLOCKED
@@ -4279,7 +3946,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Bottom Caption */}
                       <div className="mt-3.5 space-y-1">
                         <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Ready to claim
@@ -4290,7 +3956,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 7: Outcome */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-5 sm:p-6 flex items-center justify-center border transition-all relative overflow-hidden ${
@@ -4299,7 +3964,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* Floating White Outcome Card */}
                         <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xl w-[210px] sm:w-[230px] text-left border border-neutral-100 flex flex-col justify-between">
                           <div>
                             <span className="text-[8.5px] sm:text-[9px] font-mono font-bold tracking-wider text-emerald-600 uppercase block mb-1.5">
@@ -4342,7 +4006,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Bottom Caption */}
                       <div className="mt-3.5 space-y-1">
                         <h4 className={`text-sm sm:text-base font-bold tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Outcome
@@ -4354,7 +4017,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Step Progress / Timeline Bar for Returning User */}
                   <div className="mt-6 pt-6 border-t border-neutral-800/80 flex items-center justify-between gap-2 max-w-4xl mx-auto">
                     <button
                       type="button"
@@ -4371,7 +4033,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
 
                     <div className="flex-1 flex items-center justify-between px-2 sm:px-6 relative">
                       <div className="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-0.5 bg-neutral-800 -z-0" />
-                      
+
                       {["Payment 1", "Browse", "50%", "Home", "Payment 2", "Claim", "Outcome"].map((step, idx) => (
                         <button
                           key={step}
@@ -4414,9 +4076,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Flow 3: Established user (Future) Complete Sequence */}
                 <div className="mt-14 sm:mt-18 pt-10 sm:pt-14 border-t border-neutral-800/80">
-                  {/* Header Row with Controls */}
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-8 sm:mb-10">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
@@ -4442,9 +4102,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </p>
                     </div>
 
-                    {/* Top-Right Controls: Annotations Toggle & Replay Button */}
                     <div className="flex items-center gap-3 shrink-0 self-start lg:self-center mt-2 lg:mt-0">
-                      {/* Annotations Toggle */}
                       <button
                         type="button"
                         onClick={() => setShowEstablishedAnnotations(!showEstablishedAnnotations)}
@@ -4470,7 +4128,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         <span>Annotations</span>
                       </button>
 
-                      {/* Replay Button */}
                       <button
                         type="button"
                         onClick={() => scrollToEstablishedStep(0)}
@@ -4486,13 +4143,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* 3 Horizontal Cards Container */}
                   <div
                     ref={establishedFlowContainerRef}
                     className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scroll-smooth snap-x snap-mandatory"
                     style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                   >
-                    {/* Card 1: His goal on Home */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
@@ -4501,17 +4156,13 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* iPhone Chassis */}
                         <div className="relative w-[190px] sm:w-[210px] h-[390px] sm:h-[420px] rounded-[38px] p-2 bg-gradient-to-b from-[#4a4d55] via-[#24262b] to-[#121316] shadow-[0_20px_45px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(255,255,255,0.3)] shrink-0">
-                          {/* Side buttons */}
                           <div className="absolute -left-[2.5px] top-[75px] w-[2.5px] h-6 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -left-[2.5px] top-[110px] w-[2.5px] h-9 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -left-[2.5px] top-[155px] w-[2.5px] h-9 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -right-[2.5px] top-[100px] w-[2.5px] h-12 bg-[#2f3136] rounded-r-sm" />
 
-                          {/* Screen Frame */}
                           <div className="w-full h-full rounded-[30px] overflow-hidden bg-[#f4f7fb] flex flex-col relative select-none border border-black/40">
-                            {/* Dynamic Island & Status Bar */}
                             <div className="pt-2 px-3 pb-1 flex items-center justify-between shrink-0 bg-transparent relative z-20">
                               <span className="text-[10px] font-semibold text-neutral-900 tracking-tight ml-1">9:41</span>
                               <div className="w-16 h-3.5 bg-black rounded-full absolute left-1/2 -translate-x-1/2 top-1.5 flex items-center justify-end pr-1.5">
@@ -4524,9 +4175,7 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Home Screen Content */}
                             <div className="px-2.5 pt-1 pb-2 flex-1 flex flex-col justify-between overflow-hidden">
-                              {/* Top User Info & Bell */}
                               <div className="flex items-center justify-between mb-1.5">
                                 <div className="flex items-center gap-1.5">
                                   <div className="w-7 h-7 rounded-full overflow-hidden border border-neutral-300 relative shrink-0">
@@ -4552,7 +4201,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 </div>
                               </div>
 
-                              {/* Search bar */}
                               <div className="bg-white rounded-full px-2.5 py-1 flex items-center gap-1.5 border border-neutral-200 shadow-2xs mb-2">
                                 <span className="text-neutral-400 text-[9px]">🔍</span>
                                 <span className="text-[8px] text-neutral-400 truncate">
@@ -4560,7 +4208,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 </span>
                               </div>
 
-                              {/* UPI Money Transfer Grid */}
                               <div className="mb-1.5">
                                 <span className="text-[7.5px] font-bold text-neutral-600 uppercase tracking-tight block mb-1">
                                   UPI Money Transfer
@@ -4601,7 +4248,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 </div>
                               </div>
 
-                              {/* REWARD IN PROGRESS Card */}
                               <div className="bg-gradient-to-br from-[#002970] via-[#00388d] to-[#004bb7] rounded-xl p-2 text-white shadow-md relative overflow-hidden mb-1.5">
                                 <div className="flex items-center justify-between mb-1">
                                   <span className="text-[6.5px] font-mono tracking-wider uppercase text-blue-200 font-bold">
@@ -4626,7 +4272,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                     </p>
                                   </div>
                                 </div>
-                                {/* Scan & pay button */}
                                 <button
                                   type="button"
                                   className="mt-1.5 w-full bg-white hover:bg-neutral-100 text-[#002970] font-bold text-[8px] py-1 px-2 rounded-full shadow-2xs flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
@@ -4636,7 +4281,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 </button>
                               </div>
 
-                              {/* Reward preferences card */}
                               <div className="border border-dashed border-[#002970]/30 bg-white/90 rounded-xl p-1.5 flex items-center justify-between shadow-2xs mb-1">
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <div className="w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[9px] shrink-0">
@@ -4654,7 +4298,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 <span className="text-neutral-400 text-[10px] ml-1 shrink-0">›</span>
                               </div>
 
-                              {/* Bottom Nav */}
                               <div className="bg-[#00204d] text-white rounded-full px-3 py-1 flex items-center justify-around shadow-md mt-auto">
                                 <div className="flex items-center gap-1 bg-[#00388d] px-2 py-0.5 rounded-full">
                                   <span className="text-[7px] font-bold">Home</span>
@@ -4666,13 +4309,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Annotations Stack */}
                         <div
                           className={`w-[110px] sm:w-[130px] shrink-0 flex flex-col justify-around h-[300px] transition-opacity duration-300 ${
                             showEstablishedAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
                           }`}
                         >
-                          {/* Top Annotation: Active goal */}
                           <div>
                             <div className="flex items-center gap-1.5 mb-1 shrink-0">
                               <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
@@ -4689,7 +4330,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             </div>
                           </div>
 
-                          {/* Bottom Annotation: Preferences */}
                           <div>
                             <div className="flex items-center gap-1.5 mb-1 shrink-0">
                               <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
@@ -4708,7 +4348,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Caption Below Card */}
                       <div className="mt-4 px-1">
                         <h4 className={`text-xs sm:text-sm font-bold ${isLight ? "text-neutral-900" : "text-white"}`}>
                           His goal on Home
@@ -4719,7 +4358,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 2: He sets his preferences */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
@@ -4728,17 +4366,13 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* iPhone Chassis */}
                         <div className="relative w-[190px] sm:w-[210px] h-[390px] sm:h-[420px] rounded-[38px] p-2 bg-gradient-to-b from-[#4a4d55] via-[#24262b] to-[#121316] shadow-[0_20px_45px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(255,255,255,0.3)] shrink-0">
-                          {/* Side buttons */}
                           <div className="absolute -left-[2.5px] top-[75px] w-[2.5px] h-6 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -left-[2.5px] top-[110px] w-[2.5px] h-9 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -left-[2.5px] top-[155px] w-[2.5px] h-9 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -right-[2.5px] top-[100px] w-[2.5px] h-12 bg-[#2f3136] rounded-r-sm" />
 
-                          {/* Screen Frame (Dark) */}
                           <div className="w-full h-full rounded-[30px] overflow-hidden bg-[#0d121c] text-white flex flex-col relative select-none border border-black/40">
-                            {/* Dynamic Island & Status Bar */}
                             <div className="pt-2 px-3 pb-1 flex items-center justify-between shrink-0 bg-transparent relative z-20">
                               <span className="text-[10px] font-semibold text-neutral-300 tracking-tight ml-1">9:41</span>
                               <div className="w-16 h-3.5 bg-black rounded-full absolute left-1/2 -translate-x-1/2 top-1.5 flex items-center justify-end pr-1.5">
@@ -4751,14 +4385,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Content */}
                             <div className="p-3 flex-1 flex flex-col justify-between overflow-hidden">
-                              {/* Top Close Icon */}
                               <div className="flex items-center justify-start">
                                 <span className="text-neutral-400 text-xs cursor-pointer hover:text-white">✕</span>
                               </div>
 
-                              {/* Heading */}
                               <div className="text-center mt-1">
                                 <h5 className="text-[13px] sm:text-[14px] font-bold text-white tracking-tight">
                                   What do you shop for?
@@ -4768,48 +4399,37 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 </p>
                               </div>
 
-                              {/* Category Tag Pills in Dashed Box */}
                               <div className="border border-dashed border-[#2b3952] bg-[#121826]/70 rounded-2xl p-2.5 my-2 flex flex-wrap gap-1.5 justify-center items-center">
-                                {/* Active: Electronics */}
                                 <span className="bg-[#fbc02d] text-neutral-950 font-bold text-[8px] px-2.5 py-1 rounded-full shadow-2xs">
                                   Electronics
                                 </span>
-                                {/* Inactive: Fashion */}
                                 <span className="bg-[#1b2333] text-neutral-300 border border-[#2b3952] font-medium text-[8px] px-2.5 py-1 rounded-full">
                                   Fashion
                                 </span>
-                                {/* Active: Travel */}
                                 <span className="bg-[#fbc02d] text-neutral-950 font-bold text-[8px] px-2.5 py-1 rounded-full shadow-2xs">
                                   Travel
                                 </span>
-                                {/* Active: Food */}
                                 <span className="bg-[#fbc02d] text-neutral-950 font-bold text-[8px] px-2.5 py-1 rounded-full shadow-2xs">
                                   Food
                                 </span>
-                                {/* Inactive: Beauty */}
                                 <span className="bg-[#1b2333] text-neutral-300 border border-[#2b3952] font-medium text-[8px] px-2.5 py-1 rounded-full">
                                   Beauty
                                 </span>
-                                {/* Inactive: Home */}
                                 <span className="bg-[#1b2333] text-neutral-300 border border-[#2b3952] font-medium text-[8px] px-2.5 py-1 rounded-full">
                                   Home
                                 </span>
-                                {/* Inactive: Fitness */}
                                 <span className="bg-[#1b2333] text-neutral-300 border border-[#2b3952] font-medium text-[8px] px-2.5 py-1 rounded-full">
                                   Fitness
                                 </span>
-                                {/* Inactive: Jewellery */}
                                 <span className="bg-[#1b2333] text-neutral-300 border border-[#2b3952] font-medium text-[8px] px-2.5 py-1 rounded-full">
                                   Jewellery
                                 </span>
                               </div>
 
-                              {/* Info note */}
                               <p className="text-[7px] text-neutral-400 text-center leading-snug px-1 mb-2">
                                 Each payment adds a different amount of progress. Bills and recharges add more.
                               </p>
 
-                              {/* Save preferences CTA */}
                               <button
                                 type="button"
                                 className="w-full bg-[#fbc02d] hover:bg-[#f9a825] text-neutral-950 font-bold text-[9px] py-2 px-3 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer text-center"
@@ -4820,7 +4440,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Annotation: Categories, not brands */}
                         <div
                           className={`w-[110px] sm:w-[130px] shrink-0 transition-opacity duration-300 ${
                             showEstablishedAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -4842,7 +4461,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Caption Below Card */}
                       <div className="mt-4 px-1">
                         <h4 className={`text-xs sm:text-sm font-bold ${isLight ? "text-neutral-900" : "text-white"}`}>
                           He sets his preferences
@@ -4853,7 +4471,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </div>
                     </div>
 
-                    {/* Card 3: Progress varies */}
                     <div className="w-[340px] sm:w-[410px] lg:w-[440px] shrink-0 snap-start flex flex-col justify-between">
                       <div
                         className={`h-[450px] sm:h-[480px] rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-3.5 border transition-all relative overflow-hidden ${
@@ -4862,17 +4479,13 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                             : "bg-[#0b0e17] border-[#1c2230]"
                         }`}
                       >
-                        {/* iPhone Chassis */}
                         <div className="relative w-[190px] sm:w-[210px] h-[390px] sm:h-[420px] rounded-[38px] p-2 bg-gradient-to-b from-[#4a4d55] via-[#24262b] to-[#121316] shadow-[0_20px_45px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(255,255,255,0.3)] shrink-0">
-                          {/* Side buttons */}
                           <div className="absolute -left-[2.5px] top-[75px] w-[2.5px] h-6 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -left-[2.5px] top-[110px] w-[2.5px] h-9 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -left-[2.5px] top-[155px] w-[2.5px] h-9 bg-[#2f3136] rounded-l-sm" />
                           <div className="absolute -right-[2.5px] top-[100px] w-[2.5px] h-12 bg-[#2f3136] rounded-r-sm" />
 
-                          {/* Screen Frame */}
                           <div className="w-full h-full rounded-[30px] overflow-hidden bg-[#f4f7fb] flex flex-col relative select-none border border-black/40">
-                            {/* Dynamic Island & Status Bar */}
                             <div className="pt-2 px-3 pb-1 flex items-center justify-between shrink-0 bg-transparent relative z-20">
                               <span className="text-[10px] font-semibold text-neutral-900 tracking-tight ml-1">9:41</span>
                               <div className="w-16 h-3.5 bg-black rounded-full absolute left-1/2 -translate-x-1/2 top-1.5 flex items-center justify-end pr-1.5">
@@ -4885,7 +4498,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </div>
                             </div>
 
-                            {/* Top App Bar */}
                             <div className="px-3 py-1 flex items-center justify-between border-b border-neutral-200/60 bg-white shrink-0">
                               <span className="text-neutral-700 text-xs">←</span>
                               <span className="text-xs font-black tracking-tight text-[#002970]">
@@ -4894,7 +4506,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               <span className="text-neutral-700 text-xs font-bold">⋮</span>
                             </div>
 
-                            {/* Receipt Header */}
                             <div className="px-3 pt-2 pb-1.5 text-center bg-white border-b border-neutral-100">
                               <h5 className="text-[11px] font-bold text-neutral-900">
                                 Airtel Prepaid
@@ -4913,7 +4524,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                               </p>
                             </div>
 
-                            {/* Progress Card Section */}
                             <div className="p-2.5 flex-1 flex flex-col justify-between">
                               <div className="border border-dashed border-[#00b9f5]/50 bg-white rounded-xl p-2 text-center shadow-xs">
                                 <span className="text-[7px] font-bold tracking-wider text-neutral-500 uppercase block">
@@ -4923,7 +4533,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                   +30%
                                 </span>
 
-                                {/* Inner Reward Card */}
                                 <div className="bg-[#f8fafc] rounded-lg border border-neutral-200/80 p-1.5 flex items-center gap-1.5 text-left relative mt-1">
                                   <div className="w-8 h-8 rounded bg-black/10 overflow-hidden relative shrink-0">
                                     <Image
@@ -4950,7 +4559,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                                 </div>
                               </div>
 
-                              {/* Back to Home CTA */}
                               <button
                                 type="button"
                                 className="w-full bg-[#00b9f5] hover:bg-[#00a8e0] text-white font-bold text-[9px] py-2 px-3 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer text-center mt-auto"
@@ -4961,7 +4569,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                           </div>
                         </div>
 
-                        {/* Annotation: Variable step */}
                         <div
                           className={`w-[110px] sm:w-[130px] shrink-0 transition-opacity duration-300 ${
                             showEstablishedAnnotations ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -4983,7 +4590,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </div>
                       </div>
 
-                      {/* Caption Below Card */}
                       <div className="mt-4 px-1">
                         <h4 className={`text-xs sm:text-sm font-bold ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Progress varies
@@ -4995,7 +4601,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Step Timeline Bar */}
                   <div className="mt-8 sm:mt-10 pt-6 border-t border-neutral-800/60 flex items-center justify-between gap-4">
                     <button
                       type="button"
@@ -5061,7 +4666,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             )}
           </section>
 
-          {/* 05 TRUST & SECURITY / PSYCHOLOGY SECTION */}
           <section
             id="psychology"
             className={`w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-t transition-colors ${
@@ -5070,7 +4674,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
           >
             {isLexora ? (
               <>
-                {/* Section Header */}
                 <div className="mb-8 sm:mb-10">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-xs font-mono font-semibold text-red-700 dark:text-red-400">
@@ -5080,19 +4683,18 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       Module Breakdown & Psychology
                     </span>
                   </div>
-                  <h2
+                  <RevealText
+                    as="h2"
                     className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight tracking-tight ${
                       isLight ? "text-neutral-900" : "text-white"
                     }`}
                   >
                     Module breakdown <br className="hidden sm:block" />
                     and psychology
-                  </h2>
+                  </RevealText>
                 </div>
 
-                {/* 3 Core Psychology Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 mb-10 sm:mb-14">
-                  {/* Card 01 - Ask */}
                   <div
                     className={`p-5 sm:p-6 rounded-2xl border flex flex-col justify-start transition-all duration-200 ${
                       isLight
@@ -5125,7 +4727,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </p>
                   </div>
 
-                  {/* Card 02 - Track */}
                   <div
                     className={`p-5 sm:p-6 rounded-2xl border flex flex-col justify-start transition-all duration-200 ${
                       isLight
@@ -5158,7 +4759,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </p>
                   </div>
 
-                  {/* Card 03 - Manage */}
                   <div
                     className={`p-5 sm:p-6 rounded-2xl border flex flex-col justify-start transition-all duration-200 ${
                       isLight
@@ -5192,7 +4792,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* User Experience Loops Container */}
                 <div className={`p-4 sm:p-7 rounded-2xl sm:rounded-3xl border space-y-6 sm:space-y-7 ${
                   isLight ? "bg-neutral-50/70 border-neutral-200/90" : "bg-[#0b0e17]/80 border-[#1c2230]"
                 }`}>
@@ -5202,13 +4801,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </h4>
                   </div>
 
-                  {/* Loop 1: Ask Community Loop */}
                   <div className="space-y-2.5">
                     <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-red-700 dark:text-red-400 block">
                       Community Experience Loop
                     </span>
                     <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto pb-2 scrollbar-none snap-x">
-                      {/* Step 1 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Legal concern
@@ -5220,12 +4817,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </span>
                       </div>
 
-                      {/* Arrow */}
                       <span className={`select-none text-base sm:text-xl shrink-0 self-center mb-3 sm:mb-4 px-1 ${isLight ? "text-neutral-300" : "text-neutral-600"}`}>
                         →
                       </span>
 
-                      {/* Step 2 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Ask freely
@@ -5237,12 +4832,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </span>
                       </div>
 
-                      {/* Arrow */}
                       <span className={`select-none text-base sm:text-xl shrink-0 self-center mb-3 sm:mb-4 px-1 ${isLight ? "text-neutral-300" : "text-neutral-600"}`}>
                         →
                       </span>
 
-                      {/* Step 3 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Explore answers
@@ -5254,12 +4847,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </span>
                       </div>
 
-                      {/* Arrow */}
                       <span className={`select-none text-base sm:text-xl shrink-0 self-center mb-3 sm:mb-4 px-1 ${isLight ? "text-neutral-300" : "text-neutral-600"}`}>
                         →
                       </span>
 
-                      {/* Step 4 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap flex items-center gap-1 ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Informed action <span className="text-xs text-neutral-400">↺</span>
@@ -5273,13 +4864,11 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </div>
                   </div>
 
-                  {/* Loop 2: Case Management Loop */}
                   <div className="space-y-2.5 pt-4 sm:pt-5 border-t border-neutral-200/70 dark:border-neutral-800">
                     <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-red-700 dark:text-red-400 block">
                       Case Management Loop
                     </span>
                     <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto pb-2 scrollbar-none snap-x">
-                      {/* Step 1 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Legal service
@@ -5291,12 +4880,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </span>
                       </div>
 
-                      {/* Arrow */}
                       <span className={`select-none text-base sm:text-xl shrink-0 self-center mb-3 sm:mb-4 px-1 ${isLight ? "text-neutral-300" : "text-neutral-600"}`}>
                         →
                       </span>
 
-                      {/* Step 2 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Open Case Desk
@@ -5308,12 +4895,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </span>
                       </div>
 
-                      {/* Arrow */}
                       <span className={`select-none text-base sm:text-xl shrink-0 self-center mb-3 sm:mb-4 px-1 ${isLight ? "text-neutral-300" : "text-neutral-600"}`}>
                         →
                       </span>
 
-                      {/* Step 3 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Track progress
@@ -5325,12 +4910,10 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </span>
                       </div>
 
-                      {/* Arrow */}
                       <span className={`select-none text-base sm:text-xl shrink-0 self-center mb-3 sm:mb-4 px-1 ${isLight ? "text-neutral-300" : "text-neutral-600"}`}>
                         →
                       </span>
 
-                      {/* Step 4 */}
                       <div className="flex flex-col items-start shrink-0 snap-start">
                         <span className={`text-sm sm:text-base lg:text-lg font-bold tracking-tight whitespace-nowrap flex items-center gap-1 ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Connect lawyer <span className="text-xs text-neutral-400">↺</span>
@@ -5345,7 +4928,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Closing Design Rationale Callout with Cyan Accent Line */}
                 <div className="mt-8 sm:mt-12 pt-2">
                   <div className="pl-4 sm:pl-5 border-l-2 border-cyan-400 py-0.5 max-w-3xl">
                     <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 mb-1 font-semibold">
@@ -5363,21 +4945,19 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
               </>
             ) : (
               <>
-                {/* Section Header (Exact Match to User Screenshot: No Eyebrow, Large Instrument Serif) */}
                 <div className="mb-8 sm:mb-12">
-                  <h2
+                  <RevealText
+                    as="h2"
                     className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-instrument leading-[1.08] tracking-tight ${
                       isLight ? "text-neutral-900" : "text-white"
                     }`}
                   >
                     Module breakdown <br />
                     and psychology
-                  </h2>
+                  </RevealText>
                 </div>
 
-                {/* 3 Core Psychology Cards: Choose, Build, Play (Exact Match to User Screenshot) */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-12 sm:mb-16">
-                  {/* Card 01 - Choose */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl sm:rounded-3xl border flex flex-col justify-start transition-all duration-200 ${
                       isLight
@@ -5410,7 +4990,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </p>
                   </div>
 
-                  {/* Card 02 - Build */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl sm:rounded-3xl border flex flex-col justify-start transition-all duration-200 ${
                       isLight
@@ -5443,7 +5022,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                     </p>
                   </div>
 
-                  {/* Card 03 - Play */}
                   <div
                     className={`p-6 sm:p-7 rounded-2xl sm:rounded-3xl border flex flex-col justify-start transition-all duration-200 ${
                       isLight
@@ -5477,10 +5055,8 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Habit Loop Row (Exact Match to User Screenshot: Open Layout on Dark Background, Inline Arrows) */}
                 <div className="mb-12 sm:mb-16">
                   <div className="flex items-start gap-4 sm:gap-6 lg:gap-8 overflow-x-auto pb-4 pt-1 scrollbar-none snap-x">
-                    {/* Step 1: Home reminder */}
                     <div className="flex flex-col items-start shrink-0 snap-start">
                       <div className="flex items-center gap-4 sm:gap-6 lg:gap-8">
                         <span className={`text-base sm:text-lg lg:text-xl font-bold tracking-tight whitespace-nowrap ${
@@ -5501,7 +5077,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </span>
                     </div>
 
-                    {/* Step 2: Eligible payment */}
                     <div className="flex flex-col items-start shrink-0 snap-start">
                       <div className="flex items-center gap-4 sm:gap-6 lg:gap-8">
                         <span className={`text-base sm:text-lg lg:text-xl font-bold tracking-tight whitespace-nowrap ${
@@ -5522,7 +5097,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </span>
                     </div>
 
-                    {/* Step 3: Visible progress */}
                     <div className="flex flex-col items-start shrink-0 snap-start">
                       <div className="flex items-center gap-4 sm:gap-6 lg:gap-8">
                         <span className={`text-base sm:text-lg lg:text-xl font-bold tracking-tight whitespace-nowrap ${
@@ -5543,7 +5117,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </span>
                     </div>
 
-                    {/* Step 4: Choose the next reward */}
                     <div className="flex flex-col items-start shrink-0 snap-start">
                       <div className="flex items-center gap-2">
                         <span className={`text-base sm:text-lg lg:text-xl font-bold tracking-tight whitespace-nowrap ${
@@ -5566,7 +5139,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </div>
                 </div>
 
-                {/* Closing Callout with Cyan Accent Line (Exact Match to User Screenshot) */}
                 <div className="pl-4 sm:pl-5 border-l-4 border-cyan-400 py-1 max-w-3xl">
                   <p
                     className={`text-sm sm:text-base lg:text-lg leading-relaxed font-normal ${
@@ -5580,7 +5152,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             )}
           </section>
 
-          {/* 06 OUTCOMES: HYPOTHESES, NOT RESULTS SECTION */}
           <section
             id="outcomes"
             className={`w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-t transition-colors ${
@@ -5589,7 +5160,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
           >
             {isLexora ? (
               <>
-                {/* Header */}
                 <div className="mb-6 sm:mb-8">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-xs font-mono font-semibold text-red-700 dark:text-red-400">
@@ -5599,14 +5169,15 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       Outcomes
                     </span>
                   </div>
-                  <h2
+                  <RevealText
+                    as="h2"
                     className={`text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument leading-tight tracking-tight ${
                       isLight ? "text-neutral-900" : "text-white"
                     }`}
                   >
                     Outcomes: <br className="hidden sm:block" />
                     hypotheses, not results
-                  </h2>
+                  </RevealText>
                   <p
                     className={`text-xs sm:text-sm lg:text-base leading-relaxed max-w-2xl mt-3 ${
                       isLight ? "text-neutral-600" : "text-neutral-400"
@@ -5616,7 +5187,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </p>
                 </div>
 
-                {/* Metrics Table */}
                 <div className="w-full overflow-x-auto mt-6 sm:mt-8">
                   <table className="w-full text-left border-collapse min-w-[340px] sm:min-w-[560px]">
                     <thead>
@@ -5635,7 +5205,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         isLight ? "divide-neutral-200/80" : "divide-neutral-800/80"
                       }`}
                     >
-                      {/* Row 1 */}
                       <tr className="transition-colors hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30">
                         <td className={`py-3 sm:py-4 pr-3 sm:pr-6 font-bold text-xs sm:text-sm lg:text-base tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Question engagement
@@ -5654,7 +5223,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 2 */}
                       <tr className="transition-colors hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30">
                         <td className={`py-3 sm:py-4 pr-3 sm:pr-6 font-bold text-xs sm:text-sm lg:text-base tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Community exploration
@@ -5673,7 +5241,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 3 */}
                       <tr className="transition-colors hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30">
                         <td className={`py-3 sm:py-4 pr-3 sm:pr-6 font-bold text-xs sm:text-sm lg:text-base tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Case visibility
@@ -5692,7 +5259,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 4 */}
                       <tr className="transition-colors hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30">
                         <td className={`py-3 sm:py-4 pr-3 sm:pr-6 font-bold text-xs sm:text-sm lg:text-base tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Document access
@@ -5711,7 +5277,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 5 */}
                       <tr className="transition-colors hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30">
                         <td className={`py-3 sm:py-4 pr-3 sm:pr-6 font-bold text-xs sm:text-sm lg:text-base tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Lawyer communication
@@ -5730,7 +5295,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 6 */}
                       <tr className="transition-colors hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30">
                         <td className={`py-3 sm:py-4 pr-3 sm:pr-6 font-bold text-xs sm:text-sm lg:text-base tracking-tight ${isLight ? "text-neutral-900" : "text-white"}`}>
                           Support uncertainty
@@ -5752,7 +5316,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </table>
                 </div>
 
-                {/* Closing Paragraph */}
                 <div className="mt-8 sm:mt-12 max-w-3xl">
                   <p
                     className={`text-xs sm:text-sm lg:text-base leading-relaxed ${
@@ -5765,16 +5328,16 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
               </>
             ) : (
               <>
-                {/* Header (Exact Match to User Screenshot: No Eyebrow, Large Instrument Serif) */}
                 <div className="mb-8 sm:mb-10">
-                  <h2
+                  <RevealText
+                    as="h2"
                     className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-instrument leading-[1.08] tracking-tight ${
                       isLight ? "text-neutral-900" : "text-white"
                     }`}
                   >
                     Outcomes: <br />
                     hypotheses, not results
-                  </h2>
+                  </RevealText>
                   <p
                     className={`text-sm sm:text-base leading-relaxed max-w-2xl mt-4 sm:mt-5 ${
                       isLight ? "text-neutral-600" : "text-neutral-300"
@@ -5784,7 +5347,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                   </p>
                 </div>
 
-                {/* Metrics Table (Exact Match to User Screenshot) */}
                 <div className="w-full overflow-x-auto mt-6 sm:mt-10">
                   <table className="w-full text-left border-collapse min-w-[500px]">
                     <thead>
@@ -5795,7 +5357,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-800/60">
-                      {/* Row 1: Repeat payments */}
                       <tr className="transition-colors hover:bg-neutral-900/20">
                         <td className={`py-4 pr-4 font-bold text-sm sm:text-base tracking-tight ${
                           isLight ? "text-neutral-900" : "text-white"
@@ -5812,7 +5373,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 2: D7 / D14 retention */}
                       <tr className="transition-colors hover:bg-neutral-900/20">
                         <td className={`py-4 pr-4 font-bold text-sm sm:text-base tracking-tight ${
                           isLight ? "text-neutral-900" : "text-white"
@@ -5829,7 +5389,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 3: Selection */}
                       <tr className="transition-colors hover:bg-neutral-900/20">
                         <td className={`py-4 pr-4 font-bold text-sm sm:text-base tracking-tight ${
                           isLight ? "text-neutral-900" : "text-white"
@@ -5846,7 +5405,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 4: Redemption */}
                       <tr className="transition-colors hover:bg-neutral-900/20">
                         <td className={`py-4 pr-4 font-bold text-sm sm:text-base tracking-tight ${
                           isLight ? "text-neutral-900" : "text-white"
@@ -5863,7 +5421,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 5: Payment completion */}
                       <tr className="transition-colors hover:bg-neutral-900/20">
                         <td className={`py-4 pr-4 font-bold text-sm sm:text-base tracking-tight ${
                           isLight ? "text-neutral-900" : "text-white"
@@ -5880,7 +5437,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
                         </td>
                       </tr>
 
-                      {/* Row 6: Reward cost */}
                       <tr className="transition-colors hover:bg-neutral-900/20">
                         <td className={`py-4 pr-4 font-bold text-sm sm:text-base tracking-tight ${
                           isLight ? "text-neutral-900" : "text-white"
@@ -5903,7 +5459,6 @@ export default function EditorialSidebarCaseStudy({ project }: EditorialSidebarC
             )}
           </section>
 
-          {/* FOOTER */}
           <footer
             className={`w-full max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 py-12 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs ${
               isLight

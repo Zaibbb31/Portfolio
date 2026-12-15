@@ -18,7 +18,6 @@ export default function DogMascot() {
   const [particles, setParticles] = useState<Particle[]>([]);
   const nextParticleId = useRef(0);
 
-  // Retro 8-bit chiptune sound on click
   const play8BitSound = () => {
     try {
       const AudioCtx =
@@ -28,7 +27,6 @@ export default function DogMascot() {
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
 
-      // 8-bit square wave jump/bark chirp
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "square";
@@ -43,11 +41,9 @@ export default function DogMascot() {
       osc.start(ctx.currentTime);
       osc.stop(ctx.currentTime + 0.14);
     } catch {
-      // Audio autoplay policy fallback
     }
   };
 
-  // Idle cycle: gentle tail wag and warm blinking
   useEffect(() => {
     const wagInterval = setInterval(() => {
       setPose((prev) => (prev === "sit" ? "wag" : "sit"));
@@ -71,7 +67,6 @@ export default function DogMascot() {
     setClicked(true);
     play8BitSound();
 
-    // Spawn tiny floating hearts/sparkles
     const emojis = ["❤️", "✨", "⭐", "🐾"];
     const newParticles: Particle[] = [
       {
@@ -92,7 +87,6 @@ export default function DogMascot() {
     setTimeout(() => setClicked(false), 300);
   };
 
-  // Clean up floating particles
   useEffect(() => {
     if (particles.length === 0) return;
     const timer = setTimeout(() => {
@@ -120,7 +114,6 @@ export default function DogMascot() {
       aria-label="Undertale Shimeji Dog Mascot sitting on border"
       title="Click me!"
     >
-      {/* Floating Particles on Click */}
       {particles.map((p) => (
         <span
           key={p.id}
@@ -134,13 +127,11 @@ export default function DogMascot() {
         </span>
       ))}
 
-      {/* Mascot Body & Animated Waving Paw */}
       <div
         className={`relative flex items-end justify-center transition-transform duration-200 ${
           clicked ? "scale-115 -translate-y-1" : "group-hover:scale-105"
         }`}
       >
-        {/* Shimeji Pixel Dog Frame */}
         <div className="relative w-[58px] h-[36px] sm:w-[66px] sm:h-[41px]">
           <Image
             src={getPoseSrc()}
@@ -152,7 +143,6 @@ export default function DogMascot() {
           />
         </div>
 
-        {/* Crisp Pixel-Art Waving Paw */}
         <div
           className="absolute -top-1 -right-1 z-20 origin-bottom-left animate-pixel-wave pointer-events-none"
           title="Waving paw"

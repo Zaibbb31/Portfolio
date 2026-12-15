@@ -1,51 +1,74 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+
+function subscribePointer(callback: () => void) {
+  const mq = window.matchMedia(FINE_POINTER_QUERY);
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+const getPointerSnapshot = () => window.matchMedia(FINE_POINTER_QUERY).matches;
+const getServerPointerSnapshot = () => false;
+
+function isInteractiveTarget(target: HTMLElement) {
+  return (
+    target.closest("a, button, [role='button']") !== null ||
+    window.getComputedStyle(target).cursor === "pointer"
+  );
+}
 
 export default function CustomCursor() {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
+  const isDesktop = useSyncExternalStore(
+    subscribePointer,
+    getPointerSnapshot,
+    getServerPointerSnapshot
+  );
   const [isPointer, setIsPointer] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
 
-  const requestRef = useRef<number | null>(null);
-  const targetPos = useRef({ x: -100, y: -100 });
-  const currentPos = useRef({ x: -100, y: -100 });
+  const cursorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-    setIsDesktop(mediaQuery.matches);
+    if (!isDesktop) return;
 
-    const handleMediaChange = (e: MediaQueryListEvent) => {
-      setIsDesktop(e.matches);
-    };
+    const target = { x: -100, y: -100 };
+    const current = { x: -100, y: -100 };
+    let frame: number | null = null;
+    let lastHovered: EventTarget | null = null;
 
-    mediaQuery.addEventListener("change", handleMediaChange);
-    return () => {
-      mediaQuery.removeEventListener("change", handleMediaChange);
-    };
-  }, []);
+    const render = () => {
+      current.x += (target.x - current.x) * 0.55;
+      current.y += (target.y - current.y) * 0.55;
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      targetPos.current = { x: e.clientX, y: e.clientY };
-
-      if (!isVisible) {
-        setIsVisible(true);
-        document.documentElement.classList.add("custom-cursor-active");
+      const settled =
+        Math.abs(target.x - current.x) < 0.1 && Math.abs(target.y - current.y) < 0.1;
+      if (settled) {
+        current.x = target.x;
+        current.y = target.y;
       }
 
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const isInteractive =
-          target.tagName === "BUTTON" ||
-          target.tagName === "A" ||
-          target.closest("button") !== null ||
-          target.closest("a") !== null ||
-          target.getAttribute("role") === "button" ||
-          window.getComputedStyle(target).cursor === "pointer";
-        setIsPointer(isInteractive);
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
+      }
+
+      frame = settled ? null : requestAnimationFrame(render);
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      target.x = e.clientX;
+      target.y = e.clientY;
+      if (frame === null) frame = requestAnimationFrame(render);
+
+      setIsVisible(true);
+      document.documentElement.classList.add("custom-cursor-active");
+
+      if (e.target !== lastHovered && e.target instanceof HTMLElement) {
+        lastHovered = e.target;
+        setIsPointer(isInteractiveTarget(e.target));
       }
     };
 
@@ -53,7 +76,6 @@ export default function CustomCursor() {
       setIsVisible(false);
       document.documentElement.classList.remove("custom-cursor-active");
     };
-
     const handleMouseDown = () => setIsClicking(true);
     const handleMouseUp = () => setIsClicking(false);
     const handleMouseLeave = () => setIsVisible(false);
@@ -66,21 +88,6 @@ export default function CustomCursor() {
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
 
-    // Smooth render loop for silky tracking
-    const updateCursor = () => {
-      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.55;
-      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.55;
-
-      setPosition({
-        x: currentPos.current.x,
-        y: currentPos.current.y,
-      });
-
-      requestRef.current = requestAnimationFrame(updateCursor);
-    };
-
-    requestRef.current = requestAnimationFrame(updateCursor);
-
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("touchstart", handleTouchStart);
@@ -88,19 +95,20 @@ export default function CustomCursor() {
       window.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
-      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      if (frame !== null) cancelAnimationFrame(frame);
       document.documentElement.classList.remove("custom-cursor-active");
     };
-  }, [isVisible]);
+  }, [isDesktop]);
 
   if (!isDesktop) return null;
 
   return (
     <div
+      ref={cursorRef}
       aria-hidden="true"
       className="fixed top-0 left-0 pointer-events-none z-[999999] transition-opacity duration-150"
       style={{
-        transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
+        transform: "translate3d(-100px, -100px, 0)",
         opacity: isVisible ? 1 : 0,
         willChange: "transform",
       }}

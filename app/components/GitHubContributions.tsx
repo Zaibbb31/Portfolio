@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import Image from "next/image";
 
 interface ContributionDay {
   contributionCount: number;
@@ -51,7 +50,7 @@ function generateFallbackWeeks(): ContributionWeek[] {
   const weeks: ContributionWeek[] = [];
   const now = new Date();
   const startDate = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-  
+
   for (let w = 0; w < 50; w++) {
     const days: ContributionDay[] = [];
     for (let d = 0; d < 7; d++) {
@@ -142,7 +141,6 @@ export default function GitHubContributions({
     fetchContributions();
   }, []);
 
-  // Center scroll on overflow
   useEffect(() => {
     if (scrollContainerRef.current) {
       const el = scrollContainerRef.current;
@@ -169,17 +167,14 @@ export default function GitHubContributions({
     }
   };
 
-  // Minimal variant matching user screenshot exactly
   if (variant === "minimal") {
     return (
       <div className="w-full flex flex-col items-center justify-center select-none">
-        {/* Scrollable Heatmap */}
         <div
           ref={scrollContainerRef}
           className="w-full overflow-x-auto pb-2 scrollbar-none flex justify-center"
         >
           <div className="flex flex-col gap-1.5 w-fit mx-auto">
-            {/* Months row */}
             <div className="flex text-[11px] text-neutral-500 font-mono w-full">
               {activeWeeks.map((week, idx) => {
                 const firstDayDate = week.contributionDays[0]?.date;
@@ -197,7 +192,6 @@ export default function GitHubContributions({
               })}
             </div>
 
-            {/* Contribution Cells */}
             <div className="flex gap-1">
               {activeWeeks.map((week, wIdx) => (
                 <div key={wIdx} className="flex flex-col gap-1">
@@ -234,7 +228,6 @@ export default function GitHubContributions({
               ))}
             </div>
 
-            {/* Bottom Row: Total contributions & Less/More legend */}
             <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400 mt-2.5 w-full">
               <span>{totalCount.toLocaleString()} contributions in 2025-26</span>
 
@@ -253,7 +246,6 @@ export default function GitHubContributions({
           </div>
         </div>
 
-        {/* Hover Tooltip */}
         {hoveredDay && (
           <div
             className="fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-full px-2.5 py-1.5 bg-[#18181b] text-neutral-100 text-xs font-sans rounded-md shadow-xl border border-neutral-700 whitespace-nowrap animate-in fade-in zoom-in-95 duration-100"
@@ -276,7 +268,6 @@ export default function GitHubContributions({
     );
   }
 
-  // Classic Terminal variant fallback
   return (
     <div className="w-full">
       {showHeader && (
@@ -290,7 +281,6 @@ export default function GitHubContributions({
         </div>
       )}
       <div className="w-full bg-[#0c0c0e] border border-neutral-800 rounded-2xl p-5">
-        {/* Rendered heatmap */}
       </div>
     </div>
   );

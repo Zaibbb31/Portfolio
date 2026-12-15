@@ -21,7 +21,6 @@ export default function CopyEmailButton({
         navigator.clipboard.writeText(email);
       }
     } catch {
-      // Fallback
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -13,8 +13,6 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Search01Icon,
-  Sun01Icon,
-  Moon01Icon,
   Mail01Icon,
   File01Icon,
   Copy01Icon,
@@ -31,6 +29,7 @@ import Lightfall from "./components/Lightfall";
 import DogMascot from "./components/DogMascot";
 import ParticleText from "@/components/ParticleText";
 import { PROJECTS } from "./data/projects";
+import { RevealText, StaggerItem, StaggerList } from "./components/AnimatedText";
 
 interface ExperienceItem {
   company: string;
@@ -83,6 +82,128 @@ const EXPERIENCES: ExperienceItem[] = [
   },
 ];
 
+interface SearchResultItem {
+  title: string;
+  category: string;
+  href: string;
+  isExternal?: boolean;
+}
+
+const EMAIL = "zaib.work31@gmail.com";
+
+const SEARCH_ITEMS: SearchResultItem[] = [
+  { title: "About Section", category: "Section", href: "#about" },
+  { title: "Connect & Socials", category: "Section", href: "#connect" },
+  { title: "Experience", category: "Section", href: "#experience" },
+  { title: "Activity", category: "Section", href: "#activity" },
+  { title: "Featured Projects", category: "Section", href: "#projects" },
+  { title: "The Mess. (Creative Archive)", category: "Archive", href: "/the-mess" },
+  { title: "View Resume (PDF)", category: "Document", href: "/Zaib_UI_UX_Designer_Resume.pdf", isExternal: true },
+  { title: `Send Email (${EMAIL})`, category: "Contact", href: `mailto:${EMAIL}` },
+  ...PROJECTS.map((p) => ({
+    title: p.title,
+    category: `Project (${p.category})`,
+    href: `/projects/${p.id}`,
+  })),
+];
+
+interface ProjectCard {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  tags: string[];
+  buttonLabel?: string;
+  liveUrl?: string;
+  behanceUrl?: string;
+  codeUrl?: string;
+}
+
+const CASE_STUDY_CARDS: ProjectCard[] = [
+  {
+    id: "lexora",
+    title: "Lexora (Actual UI Screens Not Displayed Due to NDA)",
+    description: "End-to-end legal support for banking, loan settlement, trademark, cyber law, and compliance, redesigned into a seamless mobile experience.",
+    image: "/lexora/Lexora Legal App Promo.png",
+    tags: [
+      "LegalTech",
+      "UI/UX Design",
+      "Mobile App",
+      "Case Study",
+    ],
+    buttonLabel: "Case Study",
+  },
+  {
+    id: "paytm-rewards",
+    title: "Paytm Rewards",
+    description: "Turning generic scratch cards into goal-oriented rewards that users actually care to earn through choice architecture.",
+    image: "/paytm/paytm-upi-hero.jpg",
+    tags: [
+      "Fintech",
+      "Product Strategy",
+      "UX Research",
+      "Gamification",
+    ],
+    buttonLabel: "Case Study",
+  },
+  {
+    id: "doconline-mobile-app",
+    title: "DocOnline Mobile App",
+    description: "A modern healthcare experience redesigned to simplify appointments, health tracking, medical access, and symptom discovery.",
+    image: "/P1.svg",
+    codeUrl: "https://github.com/Zaibbb31",
+    tags: [
+      "Assessment for Freelance Proposal",
+      "Healthcare",
+      "UI/UX",
+      "Mobile App",
+    ],
+    buttonLabel: "Case Study",
+  },
+];
+
+const UI_SCREEN_CARDS: ProjectCard[] = [
+  {
+    id: "ux-teardowns",
+    title: "UX Teardowns & Redesigns",
+    description: "Systematic UX audits and iterative screen redesigns for leading consumer apps (Gmail, Instagram, IRCTC, Paytm, WhatsApp, Airtel, Spotify).",
+    image: "/P3.svg",
+    codeUrl: "https://github.com/Zaibbb31",
+    tags: ["UI/UX", "Teardowns", "Systems"],
+    buttonLabel: "View Screens",
+  },
+  {
+    id: "settlr",
+    title: "Settlr",
+    description: "Helping people take control of their debt through clear loan insights, financial education, and accessible legal support.",
+    image: "/Settlr.png",
+    behanceUrl: "https://www.behance.net/gallery/257455215/Settlr",
+    codeUrl: "https://github.com/Zaibbb31",
+    tags: ["Figma", "Fintech", "UX Research"],
+    buttonLabel: "View Screens",
+  },
+  {
+    id: "zero-friction-lab",
+    title: "Zero Friction Lab",
+    description: "Digital systems and AI automation studio engineering custom intelligence workflows and high-converting web architecture.",
+    image: "/Cinematic AI Workspace Website Mockup.png",
+    liveUrl: "https://www.zerofrictionlab.com/",
+    codeUrl: "https://github.com/Zaibbb31",
+    tags: ["AI Automation", "Product Design", "Systems"],
+    buttonLabel: "View Screens",
+  },
+  {
+    id: "schooldash",
+    title: "SchoolDash",
+    description: "A comprehensive K-12 school management ecosystem streamlining admissions, attendance, exams, and communication across Admin, Teacher, and Student portals.",
+    image: "/Emmanuel Mission School Login Workspace.png",
+    liveUrl: "https://emmanuelmission.vercel.app/",
+    codeUrl: "https://github.com/Zaibbb31",
+    tags: ["EdTech", "UI/UX", "System Design"],
+    buttonLabel: "View Screens",
+  },
+];
+
 export default function Home() {
   const projectCategory = useSyncExternalStore(
     subscribeProjectCategory,
@@ -93,105 +214,36 @@ export default function Home() {
     setStoredProjectCategory(category);
   };
   const handleProjectCardClick = () => {
-    playClickSound();
     setStoredProjectCategory(projectCategory);
   };
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
-  const [isAvailable, setIsAvailable] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [hiToast, setHiToast] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-
-  // Synthesized mechanical click sound with Web Audio API
-  const playClickSound = () => {
-    if (!soundEnabled) return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(800, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(350, ctx.currentTime + 0.035);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.035);
-    } catch {
-      // Audio not supported or blocked
-    }
-  };
-
-  const handleSoundToggle = () => {
-    const nextState = !soundEnabled;
-    setSoundEnabled(nextState);
-    if (nextState) {
-      setTimeout(() => {
-        try {
-          const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-          const ctx = new AudioCtx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(600, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.05);
-          gain.gain.setValueAtTime(0.1, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.05);
-        } catch {}
-      }, 50);
-    }
-  };
 
   const [emailCopied, setEmailCopied] = useState(false);
   const [heroEmailCopied, setHeroEmailCopied] = useState(false);
+  const copyTimers = useRef<{ hero?: ReturnType<typeof setTimeout>; inline?: ReturnType<typeof setTimeout> }>({});
 
-  const handleCopyEmail = (isHero = false) => {
-    playClickSound();
-    try {
-      if (navigator?.clipboard) {
-        navigator.clipboard.writeText("zaib.work31@gmail.com");
-      }
-    } catch {}
-    if (isHero) {
-      setHeroEmailCopied(true);
-      setTimeout(() => setHeroEmailCopied(false), 2000);
-    } else {
-      setEmailCopied(true);
-      setTimeout(() => setEmailCopied(false), 2000);
-    }
-  };
+  const handleCopyEmail = useCallback((isHero = false) => {
+    navigator.clipboard?.writeText(EMAIL).catch(() => {});
+    const key = isHero ? "hero" : "inline";
+    const setCopied = isHero ? setHeroEmailCopied : setEmailCopied;
+    clearTimeout(copyTimers.current[key]);
+    setCopied(true);
+    copyTimers.current[key] = setTimeout(() => setCopied(false), 2000);
+  }, []);
 
   const composeEmail = () => handleCopyEmail(false);
 
-  // Sync isDarkMode with document.documentElement
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [isDarkMode]);
-
-  // Keyboard shortcut listener for Cmd+K and 'C' to compose email
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        document.activeElement?.tagName === "INPUT" ||
-        document.activeElement?.tagName === "TEXTAREA"
-      ) {
-        if (event.key === "Escape") {
-          setSearchOpen(false);
-        }
+      if (event.key === "Escape") {
+        setSearchOpen(false);
         return;
       }
+
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -199,84 +251,59 @@ export default function Home() {
         return;
       }
 
-      if (event.key === "c" || event.key === "C") {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (event.key.toLowerCase() === "c") {
         event.preventDefault();
         handleCopyEmail(true);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [soundEnabled]);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleCopyEmail]);
 
-  // Focus input when search modal opens
   useEffect(() => {
-    if (searchOpen) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 50);
-    }
+    if (!searchOpen) return;
+    const id = setTimeout(() => searchInputRef.current?.focus(), 50);
+    return () => clearTimeout(id);
   }, [searchOpen]);
 
-  interface SearchResultItem {
-    title: string;
-    category: string;
-    href: string;
-    isExternal?: boolean;
-  }
+  useEffect(() => {
+    const timers = copyTimers.current;
+    return () => {
+      clearTimeout(timers.hero);
+      clearTimeout(timers.inline);
+    };
+  }, []);
 
-  // Search filter options
-  const searchResults: SearchResultItem[] = [
-    { title: "About Section", category: "Section", href: "#about" },
-    { title: "Connect & Socials", category: "Section", href: "#connect" },
-    { title: "Experience", category: "Section", href: "#experience" },
-    { title: "Activity", category: "Section", href: "#activity" },
-    { title: "Featured Projects", category: "Section", href: "#projects" },
-    { title: "The Mess. (Creative Archive)", category: "Archive", href: "/the-mess" },
-    { title: "View Resume (PDF)", category: "Document", href: "/Zaib_UI_UX_Designer_Resume.pdf", isExternal: true },
-    { title: "Send Email (zaib.work31@gmail.com)", category: "Contact", href: "mailto:zaib.work31@gmail.com" },
-    ...PROJECTS.map((p) => ({
-      title: p.title,
-      category: `Project (${p.category})`,
-      href: `/projects/${p.id}`,
-    })),
-  ].filter((item) =>
-    item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const query = searchQuery.trim().toLowerCase();
+  const searchResults = query
+    ? SEARCH_ITEMS.filter(
+        (item) =>
+          item.title.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query)
+      )
+    : SEARCH_ITEMS;
 
   return (
     <div
-      className={`relative min-h-screen w-full transition-colors duration-300 selection:bg-neutral-800 selection:text-white ${
-        isDarkMode ? "bg-[#000000] text-[#ededed]" : "bg-[#ffffff] text-[#09090b]"
-      }`}
+      className="relative min-h-screen w-full transition-colors duration-300 selection:bg-neutral-800 selection:text-white bg-[#000000] text-[#ededed]"
     >
-      {/* MAIN CONTAINER: exact max-w-4xl with borders matching screenshot */}
       <main
-        className={`w-full max-w-4xl mx-auto border-x transition-colors duration-300 relative min-h-screen ${
-          isDarkMode ? "border-neutral-800/80 bg-[#000000]" : "border-neutral-200 bg-[#ffffff]"
-        }`}
+        className="w-full max-w-4xl mx-auto border-x transition-colors duration-300 relative min-h-screen border-neutral-800/80 bg-[#000000]"
       >
-        {/* 1. TOP HEADER / NAVBAR (Flush within container borders) */}
         <header
-          className={`sticky top-0 z-40 w-full px-5 sm:px-8 py-3 flex items-center justify-between border-b backdrop-blur-md select-none transition-colors duration-300 ${
-            isDarkMode
-              ? "border-neutral-800/80 bg-[#000000]/90"
-              : "border-neutral-200 bg-[#ffffff]/90"
-          }`}
+          className="sticky top-0 z-40 w-full px-5 sm:px-8 py-3 flex items-center justify-between border-b backdrop-blur-md select-none transition-colors duration-300 border-neutral-800/80 bg-[#000000]/90"
         >
-          {/* Logo brand on left */}
           <Link
             href="/"
-            onClick={playClickSound}
             className="flex items-center select-none group"
             aria-label="Home"
           >
             <div className="relative h-7 sm:h-8 w-14 sm:w-16 flex items-center">
               <Image
-                src={isDarkMode ? "/logoblack.svg" : "/Logowhite.svg"}
+                src="/logoblack.svg"
                 alt="Zaib Logo"
                 width={64}
                 height={33}
@@ -286,49 +313,39 @@ export default function Home() {
             </div>
           </Link>
 
-          {/* Right action & navigation items */}
           <div className="flex items-center gap-3 sm:gap-5 text-xs">
             <Link
               href="#projects"
-              onClick={playClickSound}
               className="text-neutral-400 hover:text-white transition-colors text-xs"
             >
               Projects
             </Link>
             <Link
               href="/the-mess"
-              onClick={playClickSound}
               className="text-neutral-400 hover:text-white transition-colors text-xs"
             >
               The Mess.
             </Link>
             <Link
               href="#connect"
-              onClick={playClickSound}
               className="text-neutral-400 hover:text-white transition-colors text-xs"
             >
               Contact
             </Link>
 
-            {/* Search ⌘K Pill Button */}
             <button
               type="button"
-              onClick={() => {
-                playClickSound();
-                setSearchOpen(true);
-              }}
+              onClick={() => setSearchOpen(true)}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-900/90 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-white transition-all duration-200 cursor-pointer text-xs"
             >
               <HugeiconsIcon icon={Search01Icon} size={14} className="text-neutral-400" />
               <span>Search</span>
-             
+
             </button>
 
-           
           </div>
         </header>
 
-        {/* 2. LIGHTFALL HERO BANNER */}
         <section
           aria-label="Hero background banner"
           className="w-full h-36 sm:h-44 border-b border-neutral-800/80 relative overflow-hidden bg-neutral-950/40"
@@ -359,7 +376,6 @@ export default function Home() {
           />
         </section>
 
-        {/* 2.5. PARTICLE TEXT STRIP */}
         <section
           aria-label="Design manifesto particle strip"
           className="w-full h-[100px] border-b border-neutral-800/80 relative overflow-hidden bg-[#000000]"
@@ -390,12 +406,9 @@ export default function Home() {
           />
         </section>
 
-        {/* 3. HERO PROFILE SECTION - Avatar + Info + CTA buttons */}
         <section className="pt-10 sm:pt-12 pb-6 sm:pb-8 px-6 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center gap-6 border-b border-neutral-800/80">
-          
-          {/* Left Column: Avatar + status toggle underneath */}
+
           <div className="flex flex-col items-center sm:items-start flex-shrink-0">
-            {/* Square avatar with rounded corners + Animated Dog Mascot */}
             <div className="relative">
               <DogMascot />
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-neutral-700/60 bg-[#121215] shadow-lg group">
@@ -411,35 +424,30 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Column: Name, Titles & CTA Actions */}
           <div className="flex flex-col items-start justify-center flex-1">
-            <h1 className="text-2xl sm:text-[28px] font-semibold text-white tracking-tight leading-tight">
+            <RevealText as="h1" immediate delay={0.15} className="text-2xl sm:text-[28px] font-semibold text-white tracking-tight leading-tight">
               Zaib
-            </h1>
-            
-            <p className="text-sm sm:text-[15px] text-neutral-400 font-normal mt-1 leading-snug">
-              Product &amp; UI/UX Designer
-            </p>
-            <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-0.5 leading-snug">
-              Creative Developer &amp; Growth
-            </p>
+            </RevealText>
 
-            {/* Action Buttons Row */}
+            <RevealText immediate delay={0.3} stagger={0.04} className="text-sm sm:text-[15px] text-neutral-400 font-normal mt-1 leading-snug">
+              Product &amp; UI/UX Designer
+            </RevealText>
+            <RevealText immediate delay={0.45} stagger={0.04} className="text-xs sm:text-sm text-neutral-500 font-normal mt-0.5 leading-snug">
+              Creative Developer &amp; Growth
+            </RevealText>
+
             <div className="flex flex-wrap items-center gap-2.5 mt-4 sm:mt-5">
-              
-              {/* View resume */}
+
               <a
                 href="/Zaib_UI_UX_Designer_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={playClickSound}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black hover:bg-neutral-200 text-xs font-semibold transition-all duration-150 shadow-sm active:scale-95 cursor-pointer"
               >
                 <HugeiconsIcon icon={File01Icon} size={15} className="text-black" />
                 <span>View resume</span>
               </a>
 
-              {/* Send an email (Click to copy email) */}
               <button
                 type="button"
                 onClick={() => handleCopyEmail(true)}
@@ -460,28 +468,27 @@ export default function Home() {
 
         </section>
 
-        {/* 4. ABOUT SECTION - Exact bullet points & typography */}
         <section id="about" className="p-6 sm:p-8 border-b border-neutral-800/80">
-          <h2 className="text-base sm:text-lg font-medium text-white mb-4">
+          <RevealText as="h2" className="text-base sm:text-lg font-medium text-white mb-4">
             About
-          </h2>
+          </RevealText>
 
-          <ul className="space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-neutral-300 font-normal">
-            <li className="flex items-start gap-2.5">
+          <StaggerList className="space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-neutral-300 font-normal">
+            <StaggerItem className="flex items-start gap-2.5">
               <span className="text-neutral-500 select-none mt-0.5">•</span>
               <span>
                 I&apos;m Zaib, a UI/UX &amp; Product Designer with <span className="text-white font-bold">1.5+ years of experience</span>, crafting intuitive digital experiences with a strong focus on visual precision and usability.
               </span>
-            </li>
+            </StaggerItem>
 
-            <li className="flex items-start gap-2.5">
+            <StaggerItem className="flex items-start gap-2.5">
               <span className="text-neutral-500 select-none mt-0.5">•</span>
               <span>
                 I transform complex user needs into intuitive experiences through user research, information architecture, wireframing, prototyping, and thoughtful interaction design.
               </span>
-            </li>
+            </StaggerItem>
 
-            <li className="flex items-start gap-2.5">
+            <StaggerItem className="flex items-start gap-2.5">
               <span className="text-neutral-500 select-none mt-0.5">•</span>
               <span>
                 I design and build end-to-end products using{" "}
@@ -490,67 +497,57 @@ export default function Home() {
                 </span>
                 , turning complex ideas into clean, responsive interfaces.
               </span>
-            </li>
-          </ul>
+            </StaggerItem>
+          </StaggerList>
         </section>
 
-        {/* 5. CONNECT SECTION - Exact horizontal pill buttons */}
         <section id="connect" className="p-6 sm:p-8 border-b border-neutral-800/80">
-          <h2 className="text-base sm:text-lg font-medium text-white mb-4">
+          <RevealText as="h2" className="text-base sm:text-lg font-medium text-white mb-4">
             Connect
-          </h2>
+          </RevealText>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            
-            {/* Resume button */}
+
             <a
               href="/Zaib_UI_UX_Designer_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={playClickSound}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800 text-white text-xs font-medium transition-all duration-150 active:scale-95"
             >
               <HugeiconsIcon icon={File01Icon} size={14} className="text-neutral-400" />
               <span>Resume</span>
             </a>
 
-            {/* GitHub */}
             <a
               href="https://github.com/Zaibbb31"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={playClickSound}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800 text-white text-xs font-medium transition-all duration-150 active:scale-95"
             >
               <HugeiconsIcon icon={GithubIcon} size={14} className="text-neutral-400" />
               <span>GitHub</span>
             </a>
 
-            {/* LinkedIn */}
             <a
               href="https://www.linkedin.com/in/zaib-ba7086379"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={playClickSound}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800 text-white text-xs font-medium transition-all duration-150 active:scale-95"
             >
               <HugeiconsIcon icon={Linkedin01Icon} size={14} className="text-neutral-400" />
               <span>LinkedIn</span>
             </a>
 
-            {/* X (Twitter) */}
             <a
               href="https://x.com/Mzaib181"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={playClickSound}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800 text-white text-xs font-medium transition-all duration-150 active:scale-95"
             >
               <HugeiconsIcon icon={NewTwitterIcon} size={14} className="text-neutral-400" />
               <span>X (Twitter)</span>
             </a>
 
-            {/* Email CTA with Copy Icon */}
             <button
               type="button"
               onClick={() => handleCopyEmail(false)}
@@ -574,11 +571,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 6. EXPERIENCE SECTION - Directly below Connect, matching screenshot */}
         <section id="experience" className="p-6 sm:p-8 border-b border-neutral-800/80">
-          <h2 className="text-base sm:text-lg font-medium text-white mb-5">
+          <RevealText as="h2" className="text-base sm:text-lg font-medium text-white mb-5">
             Experience
-          </h2>
+          </RevealText>
 
           <div className="flex flex-col gap-6 sm:gap-7">
             {EXPERIENCES.map((exp, idx) => (
@@ -586,9 +582,7 @@ export default function Home() {
                 key={idx}
                 className="flex flex-col py-0.5 group"
               >
-                {/* Header row: Company Logo Box + Company Name & Role + Period */}
                 <div className="flex items-start sm:items-center justify-between gap-3">
-                  {/* Left: Logo + Info */}
                   <div className="flex items-center gap-3.5">
                     <div className="w-10 h-10 rounded-lg bg-white border border-neutral-200/20 overflow-hidden flex items-center justify-center flex-shrink-0 p-1.5 shadow-sm">
                       {exp.logo ? (
@@ -610,67 +604,58 @@ export default function Home() {
                     </div>
 
                     <div>
-                      <h3 className="text-sm sm:text-[15px] font-semibold text-white tracking-tight">
+                      <RevealText as="h3" className="text-sm sm:text-[15px] font-semibold text-white tracking-tight">
                         {exp.company}
-                      </h3>
+                      </RevealText>
                       <p className="text-xs sm:text-[13px] text-neutral-400 font-normal mt-0.5">
                         {exp.role} {exp.type && `• ${exp.type}`}
                       </p>
                     </div>
                   </div>
 
-                  {/* Right: Date */}
                   <span className="text-xs sm:text-[13px] text-neutral-500 font-normal whitespace-nowrap text-right pt-0.5 sm:pt-0">
                     {exp.period}
                   </span>
                 </div>
 
-                {/* Pointers / Bullet Points describing contributions & role */}
                 {exp.points && exp.points.length > 0 && (
-                  <ul className="mt-3 pl-3 sm:pl-[54px] flex flex-col gap-2 list-none">
+                  <StaggerList className="mt-3 pl-3 sm:pl-[54px] flex flex-col gap-2 list-none" stagger={0.06}>
                     {exp.points.map((point, pIdx) => (
-                      <li
+                      <StaggerItem
                         key={pIdx}
                         className="text-xs sm:text-[13px] text-neutral-400 leading-relaxed flex items-start gap-2.5"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-neutral-600 flex-shrink-0 mt-1.5" />
                         <span>{renderFormattedPoint(point)}</span>
-                      </li>
+                      </StaggerItem>
                     ))}
-                  </ul>
+                  </StaggerList>
                 )}
               </div>
             ))}
           </div>
         </section>
 
-        {/* 7. ACTIVITY SECTION - Directly below Experience, matching screenshot */}
         <section id="activity" className="p-6 sm:p-8 border-b border-neutral-800/80">
-          <h2 className="text-base sm:text-lg font-medium text-white mb-6">
+          <RevealText as="h2" className="text-base sm:text-lg font-medium text-white mb-6">
             Activity
-          </h2>
+          </RevealText>
 
           <div className="w-full flex justify-center">
             <GitHubContributions variant="minimal" />
           </div>
         </section>
 
-        {/* 8. PROJECTS SECTION - Matching Screenshot Image 1 */}
         <section id="projects" className="p-6 sm:p-8 border-b border-neutral-800/80 bg-black">
-          {/* Main Heading & Filter Pills */}
           <div className="flex flex-col gap-3 mb-6">
-            <h2 className="text-base sm:text-lg font-medium text-white">
+            <RevealText as="h2" className="text-base sm:text-lg font-medium text-white">
               Projects
-            </h2>
+            </RevealText>
 
-            {/* Filter Pills: Case Studies & UI Screens */}
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => {
-                  playClickSound();
-                  setProjectCategory("case-study");
-                }}
+                onClick={() => setProjectCategory("case-study")}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium transition-all duration-200 cursor-pointer ${
                   projectCategory === "case-study"
                     ? "bg-white text-black font-semibold shadow-sm"
@@ -683,10 +668,7 @@ export default function Home() {
 
               <button
                 type="button"
-                onClick={() => {
-                  playClickSound();
-                  setProjectCategory("ui-screens");
-                }}
+                onClick={() => setProjectCategory("ui-screens")}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium transition-all duration-200 cursor-pointer ${
                   projectCategory === "ui-screens"
                     ? "bg-white text-black font-semibold shadow-sm"
@@ -701,108 +683,11 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-            {(
-              (projectCategory === "case-study"
-                ? [
-                    {
-                      id: "lexora",
-                      title: "Lexora (Actual UI Screens Not Displayed Due to NDA)",
-                      description: "End-to-end legal support for banking, loan settlement, trademark, cyber law, and compliance, redesigned into a seamless mobile experience.",
-                      image: "/lexora/Lexora Legal App Promo.png",
-                      tags: [
-                        "LegalTech",
-                        "UI/UX Design",
-                        "Mobile App",
-                        "Case Study",
-                      ],
-                      buttonLabel: "Case Study",
-                    },
-                    {
-                      id: "paytm-rewards",
-                      title: "Paytm Rewards",
-                      description: "Turning generic scratch cards into goal-oriented rewards that users actually care to earn through choice architecture.",
-                      image: "/paytm/paytm-upi-hero.jpg",
-                      tags: [
-                        "Fintech",
-                        "Product Strategy",
-                        "UX Research",
-                        "Gamification",
-                      ],
-                      buttonLabel: "Case Study",
-                    },
-                    {
-                      id: "doconline-mobile-app",
-                      title: "DocOnline Mobile App",
-                      description: "A modern healthcare experience redesigned to simplify appointments, health tracking, medical access, and symptom discovery.",
-                      image: "/P1.svg",
-                      codeUrl: "https://github.com/Zaibbb31",
-                      tags: [
-                        "Assessment for Freelance Proposal",
-                        "Healthcare",
-                        "UI/UX",
-                        "Mobile App",
-                      ],
-                      buttonLabel: "Case Study",
-                    },
-                  ]
-                : [
-                    {
-                      id: "ux-teardowns",
-                      title: "UX Teardowns & Redesigns",
-                      description: "Systematic UX audits and iterative screen redesigns for leading consumer apps (Gmail, Instagram, IRCTC, Paytm, WhatsApp, Airtel, Spotify).",
-                      image: "/P3.svg",
-                      codeUrl: "https://github.com/Zaibbb31",
-                      tags: ["UI/UX", "Teardowns", "Systems"],
-                      buttonLabel: "View Screens",
-                    },
-                    {
-                      id: "settlr",
-                      title: "Settlr",
-                      description: "Helping people take control of their debt through clear loan insights, financial education, and accessible legal support.",
-                      image: "/Settlr.png",
-                      behanceUrl: "https://www.behance.net/gallery/257455215/Settlr",
-                      codeUrl: "https://github.com/Zaibbb31",
-                      tags: ["Figma", "Fintech", "UX Research"],
-                      buttonLabel: "View Screens",
-                    },
-                    {
-                      id: "zero-friction-lab",
-                      title: "Zero Friction Lab",
-                      description: "Digital systems and AI automation studio engineering custom intelligence workflows and high-converting web architecture.",
-                      image: "/Cinematic AI Workspace Website Mockup.png",
-                      liveUrl: "https://www.zerofrictionlab.com/",
-                      codeUrl: "https://github.com/Zaibbb31",
-                      tags: ["AI Automation", "Product Design", "Systems"],
-                      buttonLabel: "View Screens",
-                    },
-                    {
-                      id: "schooldash",
-                      title: "SchoolDash",
-                      description: "A comprehensive K-12 school management ecosystem streamlining admissions, attendance, exams, and communication across Admin, Teacher, and Student portals.",
-                      image: "/Emmanuel Mission School Login Workspace.png",
-                      liveUrl: "https://emmanuelmission.vercel.app/",
-                      codeUrl: "https://github.com/Zaibbb31",
-                      tags: ["EdTech", "UI/UX", "System Design"],
-                      buttonLabel: "View Screens",
-                    },
-                  ]
-              ) as Array<{
-                id: string;
-                title: string;
-                description: string;
-                image: string;
-                tags: string[];
-                buttonLabel?: string;
-                liveUrl?: string;
-                behanceUrl?: string;
-                codeUrl?: string;
-              }>
-            ).map((project) => (
+            {(projectCategory === "case-study" ? CASE_STUDY_CARDS : UI_SCREEN_CARDS).map((project) => (
               <div
                 key={project.id}
                 className="flex flex-col rounded-xl bg-transparent transition-all duration-200 group"
               >
-                {/* Preview Image Box - Clickable link to slug page */}
                 <Link
                   href={`/projects/${project.id}`}
                   onClick={handleProjectCardClick}
@@ -818,7 +703,6 @@ export default function Home() {
                   />
                 </Link>
 
-                {/* Title & Action Buttons */}
                 <div className="flex items-start justify-between gap-3">
                   <Link
                     href={`/projects/${project.id}`}
@@ -843,7 +727,6 @@ export default function Home() {
                         href={project.behanceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={playClickSound}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-semibold transition-all duration-150 active:scale-95 shadow-sm cursor-pointer"
                       >
                         <span>Behance</span>
@@ -855,7 +738,6 @@ export default function Home() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={playClickSound}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-semibold transition-all duration-150 active:scale-95 shadow-sm cursor-pointer"
                       >
                         <span>Live Site</span>
@@ -865,7 +747,6 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Short description */}
                 <Link
                   href={`/projects/${project.id}`}
                   onClick={handleProjectCardClick}
@@ -874,7 +755,6 @@ export default function Home() {
                   {project.description}
                 </Link>
 
-                {/* Tech stack badge pills */}
                 <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
                   {project.tags.map((tag, tagIdx) => {
                     const isProposal = tag.toLowerCase().includes("assessment") || tag.toLowerCase().includes("proposal");
@@ -897,18 +777,14 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 9. SKILLS SECTION - Matching Screenshot Image 2 */}
         <SkillsSection />
 
-        {/* 10. VENN DIAGRAM SECTION - Matching Screenshot Image 3 */}
         <VennSection onBookCall={composeEmail} />
 
-        {/* 11. FOOTER SECTION - Matching Screenshot Image 4 */}
         <Footer />
 
       </main>
 
-      {/* COMMAND PALETTE MODAL (CMD+K SEARCH) */}
       {searchOpen && (
         <div
           role="dialog"
@@ -920,7 +796,6 @@ export default function Home() {
             className="w-full max-w-lg bg-[#0e0e12] border border-neutral-800 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Search Input bar */}
             <div className="flex items-center px-4 py-3 border-b border-neutral-800 gap-3">
               <HugeiconsIcon icon={Search01Icon} size={16} className="text-neutral-400 flex-shrink-0" />
               <input
@@ -936,7 +811,6 @@ export default function Home() {
               </kbd>
             </div>
 
-            {/* Results list */}
             <div className="max-h-80 overflow-y-auto p-2 divide-y divide-neutral-900">
               {searchResults.length > 0 ? (
                 searchResults.map((item, idx) => (
@@ -945,7 +819,6 @@ export default function Home() {
                     href={item.href}
                     target={item.isExternal ? "_blank" : undefined}
                     onClick={() => {
-                      playClickSound();
                       setSearchOpen(false);
                       setSearchQuery("");
                     }}

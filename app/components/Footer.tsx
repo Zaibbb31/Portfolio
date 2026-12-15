@@ -1,8 +1,9 @@
+import { FadeUp } from "./AnimatedText";
+
 export default function Footer() {
   return (
     <footer className="w-full flex flex-col items-center select-none pt-8">
-      {/* Footer Text */}
-      <div className="flex flex-col items-center text-center gap-1 mb-7 px-4">
+      <FadeUp className="flex flex-col items-center text-center gap-1 mb-7 px-4">
         <p className="text-xs sm:text-[13px] text-neutral-400 font-normal">
           Designed and developed by{" "}
           <a
@@ -17,9 +18,7 @@ export default function Footer() {
         <p className="text-xs text-neutral-500 font-mono">
           &copy; {new Date().getFullYear()}. From Brainwaves to Build Files.
         </p>
-      </div>
-
-      
+      </FadeUp>
     </footer>
   );
 }

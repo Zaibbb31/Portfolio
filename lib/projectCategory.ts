@@ -31,7 +31,6 @@ export function setStoredProjectCategory(category: ProjectCategory): void {
     sessionStorage.setItem(PROJECT_CATEGORY_STORAGE_KEY, category);
     window.dispatchEvent(new Event(PROJECT_CATEGORY_CHANGE_EVENT));
   } catch {
-    // Ignore storage access failures in restricted browsing modes
   }
 }
 
@@ -55,7 +54,6 @@ export function getStoredProjectCategory(): ProjectCategory {
       return stored;
     }
   } catch {
-    // Ignore storage access failures
   }
   return "case-study";
 }
