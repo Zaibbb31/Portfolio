@@ -10,7 +10,6 @@ const CASE_STUDY_IDS = new Set([
 ]);
 
 const UI_SCREEN_IDS = new Set([
-  "schooldash",
   "ux-teardowns",
   "digital-brand-system",
   "settlr",

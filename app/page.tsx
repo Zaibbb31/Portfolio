@@ -192,16 +192,6 @@ const UI_SCREEN_CARDS: ProjectCard[] = [
     tags: ["AI Automation", "Product Design", "Systems"],
     buttonLabel: "View Screens",
   },
-  {
-    id: "schooldash",
-    title: "SchoolDash",
-    description: "A comprehensive K-12 school management ecosystem streamlining admissions, attendance, exams, and communication across Admin, Teacher, and Student portals.",
-    image: "/Emmanuel Mission School Login Workspace.png",
-    liveUrl: "https://emmanuelmission.vercel.app/",
-    codeUrl: "https://github.com/Zaibbb31",
-    tags: ["EdTech", "UI/UX", "System Design"],
-    buttonLabel: "View Screens",
-  },
 ];
 
 export default function Home() {

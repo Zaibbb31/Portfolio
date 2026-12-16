@@ -348,15 +348,7 @@ export default async function ProjectSlugPage({ params }: Props) {
           </section>
         ) : project.galleryLayout === "16:9" ? (
           <section className="w-full border-b border-neutral-800/80 bg-black flex flex-col">
-            {(
-              (project.gallery && project.gallery.length > 0)
-                ? project.gallery
-                : [
-                    "/schooldash/SchoolDash_Admin_Flow_Reference_Style_BW_1920x1080.png",
-                    "/schooldash/SchoolDash_Teacher_Flow_Reference_Style_BW_1920x1080.png",
-                    "/schooldash/SchoolDash_Student_Flow_Reference_Style_BW_1920x1080.png",
-                  ]
-            ).map((img, idx) => {
+            {(project.gallery ?? []).map((img, idx) => {
 
               return (
                 <div
@@ -396,7 +388,7 @@ export default async function ProjectSlugPage({ params }: Props) {
                     {gridImages.slice(0, 2).map((img, idx) => (
                       <div
                         key={idx}
-                        className={`relative w-full ${project.id === "schooldash" ? "aspect-[16/10]" : "aspect-[4/3]"} overflow-hidden bg-neutral-950 group`}
+                        className={`relative w-full aspect-[4/3] overflow-hidden bg-neutral-950 group`}
                       >
                         <Image
                           src={img}
@@ -440,7 +432,7 @@ export default async function ProjectSlugPage({ params }: Props) {
                     return (
                       <div
                         key={idx + 2}
-                        className={`relative w-full ${project.id === "schooldash" ? "aspect-[16/10]" : "aspect-[4/3]"} overflow-hidden bg-neutral-950 group flex items-center justify-center`}
+                        className={`relative w-full aspect-[4/3] overflow-hidden bg-neutral-950 group flex items-center justify-center`}
                       >
                         <Image
                           src={img}
