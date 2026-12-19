@@ -1,0 +1,182 @@
+.hall { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #6b4b34; }
+.hall-inner { position: absolute; inset: 0; transform-origin: 50% calc(100svh - var(--base) - var(--h) * 0.28889); }
+
+/* ---------- The red train on Platform 1 ---------- */
+.train {
+  position: absolute;
+  left: 0;
+  bottom: 19.6%;
+  height: 20%;
+  width: auto;
+  overflow: visible;
+  will-change: transform;
+  animation: train 26s linear infinite;
+}
+@keyframes train {
+  0% { transform: translateX(-100%); }
+  90%, 100% { transform: translateX(var(--w)); }
+}
+
+.rafters { position: absolute; inset: 0; }
+.fan { position: absolute; top: -1.5rem; width: calc(var(--h) * 0.2); overflow: visible; }
+.fan.a { left: calc(50% - var(--w) * 0.42); }
+.fan.b { left: calc(50% + var(--w) * 0.31); }
+.fan.c { left: calc(50% + var(--w) * 0.5); }
+.blades { transform-box: view-box; transform-origin: 100px 112px; animation: blades 0.5s steps(6) infinite alternate; }
+@keyframes blades { from { transform: scaleX(1); } to { transform: scaleX(0.12); } }
+
+/* Dim room, light falling from high windows on the left */
+.hall-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, #0000 22%, #ffdf9a2e 22.3%, #ffdf9a14 31%, #0000 31.3%, #0000 36%, #ffdf9a26 36.3%, #ffdf9a10 47%, #0000 47.3%),
+    radial-gradient(ellipse 75% 70% at 50% 72%, #0000 40%, #2a151066 100%),
+    linear-gradient(#2a1510a6, #2a151038 40%, #0000 70%);
+}
+
+/* ---------- LED board ---------- */
+.led {
+  --led: #ff6546;
+  --led-bright: #ff9470;
+  --fs: clamp(0.82rem, calc(var(--h) * 0.0178), 1.35rem);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--base) + var(--h) * 0.462);
+  display: flex;
+  flex-direction: column;
+  width: min(93vw, max(calc(var(--h) * 1.28), 64rem));
+  max-height: calc(100svh - var(--base) - var(--h) * 0.462 - 4.6rem);
+  transform: translateX(-50%);
+  border: calc(var(--fs) * 0.7) solid #1f2b27;
+  outline: 3px solid #3b2a20;
+  background: #170505;
+  color: var(--led);
+  font-family: var(--font-board);
+  font-stretch: 75%;
+  font-weight: 600;
+  font-size: var(--fs);
+  line-height: 1.5;
+}
+/* Iron straps up to the ceiling */
+.led::before {
+  content: "";
+  position: absolute;
+  inset: auto 12% 100%;
+  height: 60vh;
+  margin-bottom: calc(var(--fs) * 0.7);
+  border-inline: 8px solid #1f2b27;
+  pointer-events: none;
+}
+/* Unlit lamps show faintly behind the text */
+.led-screen {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(circle, #3d100c 0.8px, #0000 1.2px) 0 0 / 4px 4px;
+}
+.led-page {
+  grid-area: 1 / 1;
+  padding: var(--fs) calc(var(--fs) * 1.4) calc(var(--fs) * 1.1);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* When the board is too short for the list, Journey.tsx rolls it with the scroll */
+.led-roll { min-height: 0; overflow: hidden; margin-top: 0.5em; }
+.led-page .led-roll ul { margin-top: 0; }
+.led-page ul { margin-top: 0.5em; display: grid; gap: 0.28em; }
+.led-page li { text-wrap: pretty; }
+article.led-page li { position: relative; padding-left: 1.3em; }
+article.led-page li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.5em;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--led-bright);
+}
+.led-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--led-bright);
+  border-bottom: 2px dotted #ff5a3c80;
+  padding-bottom: 0.35em;
+}
+.led-title, .led-name, .led-no {
+  font-family: var(--font-dots), var(--font-board);
+  font-stretch: normal;
+  font-weight: 900;
+  color: var(--led-bright);
+  text-shadow: 0 0 0.35em #ff3a1c80;
+  text-transform: uppercase;
+}
+.led-title { font-size: 2.35em; line-height: 1.15; margin-top: 0.2em; }
+.led-role { font-size: 1.1em; }
+
+.led-page .led-platforms { gap: 0; }
+.led-platforms li + li { border-top: 2px dotted #ff5a3c66; }
+.led-platforms a {
+  display: grid;
+  grid-template-columns: 3em 1fr 10em 6em;
+  align-items: center;
+  column-gap: 1em;
+  padding: 0.5em 0.4em;
+}
+.led-no, .led-name { font-size: 2.35em; line-height: 1.1; }
+.led-status { text-align: right; }
+.led-platforms a:is(:hover, :focus-visible) { background: var(--led); color: #170505; outline: none; }
+.led-platforms a:is(:hover, :focus-visible) :is(.led-no, .led-name) { color: #170505; text-shadow: none; }
+.led-platforms li:first-child .led-status { animation: blink 1.2s steps(1) infinite; }
+.led-hint { margin-top: 0.7em; }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+.led-ticker {
+  display: flex;
+  overflow: hidden;
+  white-space: pre;
+  border-top: 3px solid #1f2b27;
+  padding-block: 0.3em 0.2em;
+  color: var(--led-bright);
+}
+.led-ticker span { flex: none; animation: ticker 46s linear infinite; }
+@keyframes ticker { to { transform: translateX(-100%); } }
+
+/* Rows switch on one after another, top to bottom, the way the real controller refreshes */
+.journey[data-page="0"] [data-led="0"],
+.journey[data-page="1"] [data-led="1"],
+.journey[data-page="2"] [data-led="2"] { opacity: 1; pointer-events: auto; }
+.journey[data-page="0"] [data-led="0"] .led-row,
+.journey[data-page="1"] [data-led="1"] .led-row,
+.journey[data-page="2"] [data-led="2"] .led-row { animation: scan 0.45s steps(7) var(--row, 0s) backwards; }
+.led-page li:nth-child(1) { --row: 0.2s; }
+.led-page li:nth-child(2) { --row: 0.32s; }
+.led-page li:nth-child(3) { --row: 0.44s; }
+.led-page li:nth-child(4) { --row: 0.56s; }
+.led-page li:nth-child(5) { --row: 0.68s; }
+@keyframes scan { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+@media (max-width: 700px) {
+  .led { --fs: clamp(0.76rem, 3.35vw, 0.95rem); line-height: 1.42; }
+  .led-title { font-size: 1.75em; }
+  .led-page { padding: 0.5em 0.8em 0.6em; }
+  .led-no, .led-name { font-size: 1.7em; }
+  .led-platforms a { grid-template-columns: 1.8em 1fr auto; padding-block: 0.75em; }
+  .led-train { grid-area: 2 / 2; }
+  .led-no { grid-row: 1 / 3; }
+  .led-status { grid-area: 1 / 3 / 3 / 4; }
+}
+@media (min-width: 701px) and (max-height: 720px) {
+  .led { line-height: 1.38; }
+  .led-title { font-size: 1.8em; }
+  .led-page { padding-block: 0.55em 0.6em; }
+  .led-roll { margin-top: 0.3em; }
+}
+@media (hover: none) { .led-hint { display: none; } }

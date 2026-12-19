@@ -1,437 +1,48 @@
-"use client";
-
-import React, { useState, useEffect, useRef } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import Footer from "../components/Footer";
-import { FadeUp, RevealText } from "../components/AnimatedText";
-import { ITSME_MESS_ITEMS, MessItem } from "../data/mess";
+import PageHeader from "@/components/station/PageHeader";
+import { MESS } from "@/data/mess";
+import { SITE } from "@/data/site";
 
-export default function TheMessPage() {
-  const [activeItem, setActiveItem] = useState<MessItem | null>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
-  const videoRef = useRef<HTMLVideoElement>(null);
+export const metadata: Metadata = {
+  title: "The Mess. | Zaib",
+  description: "Side work, brand explorations and experiments that never caught their train.",
+};
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveItem(null);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  useEffect(() => {
-    if (activeItem) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [activeItem]);
-
-  const toggleVideoPlayback = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
-      videoRef.current.play();
-      setIsPlaying(true);
-    } else {
-      videoRef.current.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMute = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
-    videoRef.current.muted = !videoRef.current.muted;
-    setIsMuted(videoRef.current.muted);
-  };
-
-  const trivora = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-trivora")!;
-  const pehnavriMobile = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-pehnavri-mobile")!;
-  const videoItem = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-video")!;
-  const pehnavri = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-pehnavri")!;
-  const editorial1 = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-1")!;
-  const editorial2 = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-2")!;
-  const cryptoMinimal = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-crypto-minimal")!;
-  const cryptoVine = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-crypto-vine")!;
-  const iphoneCreation = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-iphone-creation")!;
-  const iphoneStudio = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-iphone-studio")!;
-  const for4 = ITSME_MESS_ITEMS.find((it) => it.id === "itsme-for4")!;
-
+export default function TheMess() {
   return (
-    <div className="relative min-h-screen w-full bg-[#000000] text-[#ededed] font-sans selection:bg-neutral-800 selection:text-white">
-      <main className="w-full max-w-4xl mx-auto border-x border-neutral-800/80 bg-[#000000] min-h-screen flex flex-col relative">
-        <header className="sticky top-0 z-40 w-full px-5 sm:px-8 py-3.5 flex items-center justify-between border-b border-neutral-800/80 bg-[#000000]/90 backdrop-blur-md select-none">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="flex items-center select-none group"
-              aria-label="Home"
-            >
-              <div className="relative h-6 w-12 flex items-center">
+    <>
+      <PageHeader back="/" label="Back to the station" />
+      <main id="content" className="bg-iron text-paper">
+        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+          <h1 className="text-6xl sm:text-8xl">The Mess.</h1>
+          <p className="mt-4 max-w-[54ch] text-lg">
+            The station&apos;s Lost &amp; Found: side work, brand explorations and experiments that never caught their
+            train. If something here is yours, you have excellent taste.
+          </p>
+          <div className="mt-12 gap-6 sm:columns-2">
+            {MESS.map((m, i) => (
+              <figure key={m.src} className="mb-8 break-inside-avoid">
                 <Image
-                  src="/logoblack.svg"
-                  alt="Zaib Logo"
-                  width={48}
-                  height={24}
-                  className="object-contain h-5 w-auto transition-transform duration-200 group-hover:scale-105"
-                  priority
+                  src={m.src}
+                  alt={m.title}
+                  width={m.width}
+                  height={m.height}
+                  sizes="(max-width: 640px) 100vw, 540px"
+                  preload={i === 0}
+                  className="h-auto w-full"
                 />
-              </div>
-            </Link>
+                {/* Luggage tag */}
+                <figcaption className="mt-3 inline-flex items-center gap-2 bg-stone py-1 pr-4 pl-2.5 text-base text-ink [clip-path:polygon(0.8rem_0,100%_0,100%_100%,0.8rem_100%,0_50%)]">
+                  <span aria-hidden="true" className="ml-1.5 size-2 rounded-full bg-iron" />
+                  {m.title}
+                </figcaption>
+              </figure>
+            ))}
           </div>
-
-          <div className="flex items-center gap-3 sm:gap-5 text-xs">
-            <Link
-              href="/"
-              className="text-neutral-400 hover:text-white transition-colors"
-            >
-              Home
-            </Link>
-            <Link
-              href="/#projects"
-              className="text-neutral-400 hover:text-white transition-colors"
-            >
-              Projects
-            </Link>
-            <Link
-              href="/the-mess"
-              className="text-white transition-colors font-medium"
-            >
-              The Mess.
-            </Link>
-            <a
-              href="https://mail.google.com/mail/?view=cm&fs=1&to=zaib.work31@gmail.com&su=Hello%20Zaib%20-%20Creative%20Inquiry"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-neutral-400 hover:text-white transition-colors hidden sm:inline-block"
-            >
-              Contact
-            </a>
-          </div>
-        </header>
-
-        <section className="p-6 sm:p-8 border-b border-neutral-800/80 bg-gradient-to-b from-neutral-950/80 via-black to-black flex flex-col gap-2">
-
-          <RevealText as="h1" immediate delay={0.1} className="text-3xl sm:text-4xl font-normal font-instrument text-white tracking-tight mt-1">
-            The Mess<span className="text-neutral-600">.</span>
-          </RevealText>
-          <FadeUp as="p" immediate delay={0.3} className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-2xl font-normal">
-            Side work, brand explorations and motion experiments, each shown at its original
-            size: wide headers, mobile flows and prototypes.
-          </FadeUp>
-        </section>
-
-        <section className="p-4 sm:p-8 flex flex-col gap-4 sm:gap-6 flex-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            <div
-              onClick={() => setActiveItem(cryptoMinimal)}
-              className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-              style={{ aspectRatio: cryptoMinimal.aspectRatio }}
-            >
-              <Image
-                src={cryptoMinimal.src}
-                alt={cryptoMinimal.title}
-                fill
-                priority
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover object-center"
-              />
-            </div>
-
-            <div
-              onClick={() => setActiveItem(cryptoVine)}
-              className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-              style={{ aspectRatio: cryptoVine.aspectRatio }}
-            >
-              <Image
-                src={cryptoVine.src}
-                alt={cryptoVine.title}
-                fill
-                priority
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover object-center"
-              />
-            </div>
-
-            <div
-              onClick={() => setActiveItem(iphoneCreation)}
-              className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-              style={{ aspectRatio: iphoneCreation.aspectRatio }}
-            >
-              <Image
-                src={iphoneCreation.src}
-                alt={iphoneCreation.title}
-                fill
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover object-center"
-              />
-            </div>
-
-            <div
-              onClick={() => setActiveItem(iphoneStudio)}
-              className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-              style={{ aspectRatio: iphoneStudio.aspectRatio }}
-            >
-              <Image
-                src={iphoneStudio.src}
-                alt={iphoneStudio.title}
-                fill
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover object-center"
-              />
-            </div>
-          </div>
-
-          <div
-            onClick={() => setActiveItem(trivora)}
-            className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-            style={{ aspectRatio: trivora.aspectRatio }}
-          >
-            <Image
-              src={trivora.src}
-              alt={trivora.title}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 896px"
-              className="object-cover object-center"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-            <div
-              onClick={() => setActiveItem(pehnavriMobile)}
-              className="md:col-span-5 group relative overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer flex flex-col justify-center"
-              style={{ aspectRatio: pehnavriMobile.aspectRatio }}
-            >
-              <Image
-                src={pehnavriMobile.src}
-                alt={pehnavriMobile.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 380px"
-                className="object-cover object-center"
-              />
-            </div>
-
-            <div className="md:col-span-7 flex flex-col gap-4 sm:gap-6 justify-between">
-              <div
-                onClick={() => setActiveItem(videoItem)}
-                className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-                style={{ aspectRatio: videoItem.aspectRatio }}
-              >
-                <video
-                  ref={videoRef}
-                  src={videoItem.src}
-                  autoPlay
-                  loop
-                  muted={isMuted}
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
-
-                <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md border border-neutral-800 text-[10px] font-mono text-white flex items-center gap-1.5 z-10 select-none">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
-                  <span>MOTION REEL</span>
-                </div>
-
-                <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10 select-none">
-                  <button
-                    type="button"
-                    onClick={toggleVideoPlayback}
-                    className="p-1 rounded-md bg-black/80 backdrop-blur-md border border-neutral-800 text-neutral-300 hover:text-white transition-colors"
-                    aria-label={isPlaying ? "Pause video" : "Play video"}
-                  >
-                    {isPlaying ? (
-                      <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                        <rect x="6" y="4" width="4" height="16" />
-                        <rect x="14" y="4" width="4" height="16" />
-                      </svg>
-                    ) : (
-                      <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                        <polygon points="5 3 19 12 5 21 5 3" />
-                      </svg>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    className="p-1 rounded-md bg-black/80 backdrop-blur-md border border-neutral-800 text-neutral-300 hover:text-white transition-colors"
-                    aria-label={isMuted ? "Unmute video" : "Mute video"}
-                  >
-                    {isMuted ? (
-                      <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
-                        <line x1="23" y1="9" x2="17" y2="15" />
-                        <line x1="17" y1="9" x2="23" y2="15" />
-                      </svg>
-                    ) : (
-                      <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                      </svg>
-                    )}
-                  </button>
-
-                </div>
-              </div>
-
-              <div
-                onClick={() => setActiveItem(pehnavri)}
-                className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-                style={{ aspectRatio: pehnavri.aspectRatio }}
-              >
-                <Image
-                  src={pehnavri.src}
-                  alt={pehnavri.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 500px"
-                  className="object-cover object-center"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            <div
-              onClick={() => setActiveItem(editorial1)}
-              className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-              style={{ aspectRatio: editorial1.aspectRatio }}
-            >
-              <Image
-                src={editorial1.src}
-                alt={editorial1.title}
-                fill
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover object-center"
-              />
-            </div>
-
-            <div
-              onClick={() => setActiveItem(editorial2)}
-              className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-              style={{ aspectRatio: editorial2.aspectRatio }}
-            >
-              <Image
-                src={editorial2.src}
-                alt={editorial2.title}
-                fill
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover object-center"
-              />
-            </div>
-          </div>
-
-          <div
-            onClick={() => setActiveItem(for4)}
-            className="group relative w-full overflow-hidden rounded-2xl bg-neutral-950 border border-neutral-800/80 shadow-2xl transition-colors duration-200 hover:border-neutral-600 cursor-pointer"
-            style={{ aspectRatio: for4.aspectRatio }}
-          >
-            <Image
-              src={for4.src}
-              alt={for4.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 896px"
-              className="object-cover object-center"
-            />
-          </div>
-        </section>
-
-        {activeItem && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="fixed inset-0 z-[9999999] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200"
-            onClick={() => setActiveItem(null)}
-          >
-            <div
-              className="relative max-w-4xl w-full max-h-[92vh] flex flex-col rounded-2xl bg-neutral-950 border border-neutral-800 overflow-hidden shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-4 sm:px-6 flex items-center justify-between border-b border-neutral-800/80 bg-neutral-900/50">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-base sm:text-lg font-normal font-instrument text-white">
-                    {activeItem.title}
-                  </h2>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-neutral-800 text-neutral-300">
-                    {activeItem.sizeLabel}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveItem(null)}
-                  className="w-8 h-8 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white flex items-center justify-center text-sm font-mono transition-colors cursor-pointer"
-                  aria-label="Close"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-black/60">
-                <div
-                  className="relative w-full max-h-[68vh] rounded-xl overflow-hidden border border-neutral-800/80 bg-black flex items-center justify-center"
-                  style={{
-                    aspectRatio: activeItem.aspectRatio,
-                    maxWidth:
-                      activeItem.id === "itsme-pehnavri-mobile"
-                        ? "380px"
-                        : activeItem.id === "itsme-1" ||
-                          activeItem.id === "itsme-2" ||
-                          activeItem.id === "itsme-crypto-minimal" ||
-                          activeItem.id === "itsme-crypto-vine" ||
-                          activeItem.id === "itsme-iphone-creation" ||
-                          activeItem.id === "itsme-iphone-studio"
-                        ? "500px"
-                        : "100%",
-                  }}
-                >
-                  {activeItem.type === "video" ? (
-                    <video
-                      src={activeItem.src}
-                      controls
-                      autoPlay
-                      loop
-                      playsInline
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <Image
-                      src={activeItem.src}
-                      alt={activeItem.title}
-                      fill
-                      priority
-                      className="object-contain"
-                      sizes="100vw"
-                    />
-                  )}
-                </div>
-              </div>
-
-              <div className="p-4 sm:px-6 border-t border-neutral-800/80 bg-neutral-900/40 flex items-center justify-between gap-3 text-xs">
-                <span className="text-neutral-400 font-mono text-[11px] uppercase tracking-wider">
-                  Category: {activeItem.category}
-                </span>
-                <a
-                  href={activeItem.src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white hover:underline underline-offset-4 font-mono text-[11px]"
-                >
-                  View Original File ↗
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <Footer />
+          <p className="mt-8 text-base text-stone">{SITE.credits}</p>
+        </div>
       </main>
-    </div>
+    </>
   );
 }

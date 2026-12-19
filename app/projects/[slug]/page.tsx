@@ -1,649 +1,118 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { PROJECTS } from "../../data/projects";
-import Footer from "../../components/Footer";
-import CopyEmailButton from "../../components/CopyEmailButton";
-import { FadeUp, RevealText } from "../../components/AnimatedText";
-import EditorialSidebarCaseStudy from "../../components/EditorialSidebarCaseStudy";
-import ProjectCategoryPersistence from "../../components/ProjectCategoryPersistence";
+import { notFound } from "next/navigation";
+import Footer from "@/components/station/Footer";
+import PageHeader from "@/components/station/PageHeader";
+import { getProject, PROJECTS, type Figure } from "@/data/projects";
 
-interface Props {
-  params: Promise<{
-    slug: string;
-  }>;
-}
+export const dynamicParams = false;
+export const generateStaticParams = () => PROJECTS.map(({ slug }) => ({ slug }));
 
-export async function generateStaticParams() {
-  const params = PROJECTS.map((project) => ({
-    slug: project.id,
-  }));
-  params.push({ slug: "digital-brand-system" });
-  return params;
-}
-
-function findProject(slug: string) {
-  return PROJECTS.find(
-    (p) => p.id === slug || (slug === "digital-brand-system" && p.id === "ux-teardowns")
-  );
-}
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const project = findProject(slug);
+  const project = getProject((await params).slug);
   if (!project) return {};
   return {
     title: `${project.title} | Zaib`,
-    description: project.description,
+    description: project.outcome,
+    openGraph: { title: `${project.title} | Zaib`, description: project.outcome, images: [project.hero.src] },
   };
 }
 
-export default async function ProjectSlugPage({ params }: Props) {
-  const { slug } = await params;
-  const project = findProject(slug);
+function Figures({ items }: { items: Figure[] }) {
+  const cols = items.length === 1 ? "" : items.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2";
+  return (
+    <div className={`mt-8 grid gap-6 ${cols}`}>
+      {items.map((f) => (
+        <figure key={f.src} className={items.length === 1 ? "max-w-3xl" : undefined}>
+          <Image
+            src={f.src}
+            alt={f.alt}
+            width={f.width}
+            height={f.height}
+            sizes={items.length === 1 ? "(max-width: 800px) 100vw, 768px" : "(max-width: 640px) 100vw, 50vw"}
+            className="h-auto w-full border-2 border-ink"
+          />
+          {f.caption && <figcaption className="mt-2 text-base text-soot">{f.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  );
+}
 
-  if (!project) {
-    notFound();
-  }
-  if (
-    project.galleryLayout === "editorial-sidebar" ||
-    project.id === "paytm-rewards" ||
-    project.id === "lexora"
-  ) {
-    return <EditorialSidebarCaseStudy project={project} />;
-  }
-
-  const gridImages = project.gridImages !== undefined
-    ? project.gridImages
-    : [
-        project.image,
-        project.heroImage || project.image,
-        "/projects/quantum-ui.jpg",
-        "/projects/noto-device.jpg",
-      ].slice(0, 4);
-
-  const fullWidthImg = project.fullWidthImage || project.heroImage || project.image;
-
-  const isTeardown =
-    project.id === "ux-teardowns" || project.id === "digital-brand-system";
-  const heroImageWidthClass = isTeardown
-    ? (project.heroImageWidthClass || "md:w-[60%] lg:w-[62%]")
-    : "md:w-1/2";
-  const heroContentWidthClass = isTeardown
-    ? (project.heroContentWidthClass || "md:w-[40%] lg:w-[38%]")
-    : "md:w-1/2";
-
-  const objectNotes = project.objectNotes || {
-    heading: project.tagline || project.subtitle || "Architected with precision & focus",
-    description: [
-      project.description,
-      project.challenge || "Designed from the ground up to solve complex workflows into minimal, tactile, and intuitive interactions.",
-    ],
-    specs: {
-      productType: project.category,
-      dimensions: "Responsive Web / Native",
-      platform: project.meta.platform || "Web & Mobile",
-      weight: "Sub-100ms Interaction Latency",
-      deliverables: "Design System, UI/UX, Front-End Architecture",
-      finish: "Dark-mode Precision Aesthetic",
-      role: project.meta.role || "Product Designer & Developer",
-      leadTime: "Immediate Availability",
-      timeline: project.meta.timeline || project.date || "2025 – 2026",
-      designer: "Zaib",
-      client: project.client || "Independent Project",
-      year: project.date || "2026",
-    },
-  };
-
-  const materialMethod = project.materialMethod || {
-    heading: "Design Architecture & Engineering Method",
-    materialsFinish: [
-      "Custom tokenized typography system using Instrument Serif and Inter.",
-      "High-contrast dark color palette engineered for readability and long sessions.",
-      "Custom vector iconography and tactile card micro-interactions.",
-      "Tested and verified against WCAG AAA contrast standards.",
-    ],
-    productionMethod: [
-      "Next.js App Router architecture with optimized server-side asset delivery.",
-      "Strict zero-latency UI interactions with hardware-accelerated animations.",
-      "Responsive fluid layout spanning mobile through ultrawide displays.",
-      "Iterative user feedback loops integrated through rapid prototyping.",
-    ],
-  };
+export default async function ProjectPage({ params }: Props) {
+  const project = getProject((await params).slug);
+  if (!project) notFound();
+  const next = PROJECTS[(PROJECTS.indexOf(project) + 1) % PROJECTS.length];
 
   return (
-    <div className="relative min-h-screen w-full bg-[#000000] text-[#ededed] font-sans selection:bg-neutral-800 selection:text-white">
-      <ProjectCategoryPersistence projectId={project.id} />
-      <main className="w-full max-w-4xl mx-auto border-x border-neutral-800/80 bg-[#000000] min-h-screen flex flex-col relative">
-
-        <header className="sticky top-0 z-40 w-full px-5 sm:px-8 py-3.5 flex items-center justify-between border-b border-neutral-800/80 bg-[#000000]/90 backdrop-blur-md select-none">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="flex items-center select-none group"
-              aria-label="Home"
-            >
-              <div className="relative h-6 w-12 flex items-center">
-                <Image
-                  src="/logoblack.svg"
-                  alt="Zaib Logo"
-                  width={48}
-                  height={24}
-                  className="object-contain h-5 w-auto transition-transform duration-200 group-hover:scale-105"
-                  priority
-                />
-              </div>
-            </Link>
+    <>
+      <PageHeader back="/express#projects" label="All projects" />
+      <main id="content">
+        {/* The coach side: oxblood livery with the cream window band. */}
+        <div className="bg-oxblood text-paper">
+          <div className="mx-auto max-w-6xl px-5 pt-10 pb-8 sm:px-8 sm:pt-14">
+            <p className="board-label text-sm text-sign">{project.coach}</p>
+            <h1 className="mt-2 text-6xl sm:text-8xl">{project.title}</h1>
+            <p className="mt-4 max-w-[52ch] text-lg sm:text-xl">{project.outcome}</p>
+            {project.note && <p className="mt-3 font-bold text-sign">{project.note}</p>}
           </div>
-
-          <div className="flex items-center gap-3 sm:gap-4 text-xs">
-            <Link
-              href="/#projects"
-              className="text-neutral-400 hover:text-white transition-colors"
-            >
-              Projects
-            </Link>
-            <Link
-              href="/the-mess"
-              className="text-neutral-400 hover:text-white transition-colors"
-            >
-              The Mess.
-            </Link>
-          </div>
-        </header>
-
-        <section className="relative w-full flex flex-col md:flex-row items-stretch border-b border-neutral-800/80 overflow-hidden bg-black">
-          <div
-            className={`w-full ${heroImageWidthClass} relative ${
-              isTeardown ? "aspect-[4/3] sm:aspect-auto" : ""
-            } min-h-[320px] sm:min-h-[460px] md:min-h-[500px] bg-neutral-950 md:border-r border-neutral-800/80 overflow-hidden group`}
-          >
-            <Image
-              src={project.heroImage || project.image}
-              alt={project.title}
-              fill
-              priority
-              className={`transition-transform duration-700 ease-out ${
-                project.heroImageClassName ||
-                (isTeardown
-                  ? "object-cover object-left"
-                  : "object-cover object-center")
-              }`}
-              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 62vw, 680px"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-          </div>
-
-          <div className={`w-full ${heroContentWidthClass} p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-black`}>
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-2 text-xs font-mono text-neutral-500 uppercase tracking-widest">
-                <span>{project.breadcrumb || `Projects / ${project.id}`}</span>
-
-              </div>
-
-              <RevealText as="h1" immediate delay={0.1} className="text-3xl sm:text-4xl lg:text-5xl font-normal font-instrument text-white leading-[1.08] tracking-tight mt-1">
-                {project.title}
-              </RevealText>
-
-              <FadeUp as="p" immediate delay={0.35} className="text-sm sm:text-base text-neutral-400 leading-relaxed font-normal">
-                {project.tagline || project.subtitle || project.description}
-              </FadeUp>
-
-              {project.tags && project.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {project.tags.map((tag, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 text-[11px] font-mono text-neutral-400 rounded-md bg-neutral-900 border border-neutral-800/80"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-6 mt-6 border-t border-neutral-800/80">
-              <a
-                href="/Zaib_UI_UX_Designer_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black hover:bg-neutral-200 text-xs sm:text-sm font-semibold transition-all duration-150 shadow-sm active:scale-95 cursor-pointer"
-              >
-                <svg
-                  className="w-4 h-4 fill-none stroke-current"
-                  viewBox="0 0 24 24"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="16" y1="13" x2="8" y2="13" />
-                  <line x1="16" y1="17" x2="8" y2="17" />
-                  <polyline points="10 9 9 9 8 9" />
-                </svg>
-                <span>View resume</span>
-              </a>
-
-              <CopyEmailButton />
-
-              {project.behanceUrl && (
-                <a
-                  href={project.behanceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white text-xs sm:text-sm font-medium transition-colors"
-                >
-                  <svg
-                    className="w-4 h-4 fill-current"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path d="M22 7h-7v-2h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-4.074 0-5.875-2.887-5.875-5.874 0-3.567 2.128-6.126 5.875-6.126 3.996 0 5.485 2.766 5.253 6.002h-8.529c.088 1.83 1.144 3.518 3.329 3.518 1.541 0 2.505-.726 2.871-1.52h2.177zm-5.155-5.002c-.083-1.424-.871-2.482-2.396-2.482-1.488 0-2.316 1.058-2.438 2.482h4.834zm-13.571-7.998h5.385c1.782 0 3.197.357 4.045 1.483.67.892.877 2.052.877 3.197 0 1.258-.396 2.312-1.332 3.013 1.257.696 1.879 1.956 1.879 3.491 0 1.523-.48 2.775-1.394 3.635-.913.86-2.28 1.181-4.075 1.181h-6.385v-16zm2.748 6.452h2.385c.82 0 1.477-.197 1.848-.549.372-.352.548-.871.548-1.533 0-.649-.176-1.155-.548-1.5-.371-.345-1.028-.528-1.848-.528h-2.385v4.11zm0 6.84h2.529c.928 0 1.666-.219 2.078-.619.412-.4.619-.98.619-1.72 0-.753-.207-1.346-.619-1.758-.412-.413-1.15-.623-2.078-.623h-2.529v4.72z" />
-                  </svg>
-                  <span>View on Behance</span>
-                  <span className="text-neutral-500 text-xs">↗</span>
-                </a>
-              )}
-
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white text-xs sm:text-sm font-medium transition-colors"
-                >
-                  <svg
-                    className="w-3.5 h-3.5 fill-none stroke-current"
-                    viewBox="0 0 24 24"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
-                  <span>{project.buttonText || "Live Demo"}</span>
-                  <span className="text-neutral-500 text-xs">↗</span>
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {project.galleryLayout === "single-column-bento" || project.id === "ux-teardowns" ? (
-          <section className="p-5 sm:p-8 lg:p-10 border-b border-neutral-800/80 bg-black flex flex-col gap-10 sm:gap-14">
-            <div className="border-b border-neutral-800/80 pb-5">
-              <span className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-1.5 block">
-                {project.id === "doconline-mobile-app"
-                  ? "Healthcare UX Case Study • Core Flow Teardowns"
-                  : "UX Audits & Redesigns • 8 Core Flows"}
-              </span>
-              <RevealText as="h2" className="text-2xl sm:text-3xl lg:text-4xl font-normal font-instrument text-white leading-tight">
-                Case Study Breakdown
-              </RevealText>
-              <p className="text-xs sm:text-sm text-neutral-400 mt-2 max-w-2xl font-normal leading-relaxed">
-                {project.id === "doconline-mobile-app"
-                  ? "A systematic audit of healthcare access friction, complex appointment hierarchies, and scattered vital tracking, redesigned into streamlined, patient-centric workflows."
-                  : "A systematic audit of interaction friction, cognitive load, and hierarchy flaws in popular digital consumer apps, paired with focused, high-contrast interface redesigns."}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-10 sm:gap-14">
-              {project.screens && project.screens.map((screen, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col gap-6 p-6 sm:p-8 rounded-2xl border border-neutral-800/80 bg-neutral-950/70 shadow-2xl transition-all duration-300 hover:border-neutral-700"
-                >
-                  <div className="flex flex-col gap-2.5 border-b border-neutral-800/80 pb-6">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 bg-emerald-950/60 border border-emerald-900/80 px-2.5 py-0.5 rounded-full">
-                        Flow 0{idx + 1}
-                      </span>
-                      <span className="text-xs font-mono text-neutral-500">
-                        1080 × 1350 · Visual Teardown
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl sm:text-2xl lg:text-3xl font-normal font-instrument text-white leading-snug">
-                      {screen.title}
-                    </h3>
-
-                    <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-normal pt-1">
-                      {screen.description}
-                    </p>
-
-                    {screen.highlights && screen.highlights.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-2">
-                        {screen.highlights.map((h, hIdx) => (
-                          <span
-                            key={hIdx}
-                            className="px-2.5 py-1 text-[11px] font-mono text-neutral-400 rounded-md bg-neutral-900 border border-neutral-800/80"
-                          >
-                            ✓ {h}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="relative w-full max-w-[620px] mx-auto aspect-[1080/1350] rounded-xl overflow-hidden border border-neutral-800 bg-black shadow-2xl flex items-center justify-center">
-                    <Image
-                      src={screen.image}
-                      alt={screen.title}
-                      fill
-                      priority={idx === 0}
-                      className="object-contain p-2 sm:p-4"
-                      sizes="(max-width: 768px) 100vw, 620px"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : project.galleryLayout === "16:9" ? (
-          <section className="w-full border-b border-neutral-800/80 bg-black flex flex-col">
-            {(project.gallery ?? []).map((img, idx) => {
-
-              return (
-                <div
-                  key={idx}
-                  className="relative w-full aspect-[16/9] border-b last:border-b-0 border-neutral-800/80 overflow-hidden bg-neutral-950 group flex items-center justify-center"
-                >
-                  <Image
-                    src={img}
-                    alt={`${project.title} schematic 0${idx + 1}`}
-                    fill
-                    priority={idx === 0}
-                    className="object-contain transition-transform duration-700 ease-out"
-                    sizes="(max-width: 1024px) 100vw, 896px"
-                  />
-
-                </div>
-              );
-            })}
-          </section>
-        ) : (
-          <>
-            {gridImages.length > 0 && (
-              <section className="w-full border-b border-neutral-800/80 bg-black">
-                {gridImages.length === 1 ? (
-                  <div className="relative w-full aspect-[16/9] sm:h-[420px] md:h-[480px] overflow-hidden bg-neutral-950 group">
-                    <Image
-                      src={gridImages[0]}
-                      alt={`${project.title} detail`}
-                      fill
-                      className="object-cover object-center transition-transform duration-700 ease-out"
-                      sizes="(max-width: 1024px) 100vw, 896px"
-                    />
-
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-800/80">
-                    {gridImages.slice(0, 2).map((img, idx) => (
-                      <div
-                        key={idx}
-                        className={`relative w-full aspect-[4/3] overflow-hidden bg-neutral-950 group`}
-                      >
-                        <Image
-                          src={img}
-                          alt={`${project.title} detail ${idx + 1}`}
-                          fill
-                          className="object-cover object-center transition-transform duration-700 ease-out"
-                          sizes="(max-width: 640px) 100vw, 480px"
-                        />
-
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
-
-            <section className="relative w-full aspect-[16/9] sm:h-[420px] md:h-[480px] border-b border-neutral-800/80 overflow-hidden bg-neutral-950 group">
+          <div className="border-y-[10px] border-stone bg-ink">
+            <div className="mx-auto max-w-6xl sm:px-8 sm:py-6">
               <Image
-                src={fullWidthImg}
-                alt={`${project.title} full showcase`}
-                fill
-                className={`transition-transform duration-700 ease-out ${
-                  fullWidthImg.toLowerCase().includes("flow")
-                    ? "object-contain bg-neutral-950 p-2 sm:p-4"
-                    : "object-cover object-center"
-                }`}
-                sizes="(max-width: 1024px) 100vw, 896px"
+                src={project.hero.src}
+                alt={project.hero.alt}
+                width={project.hero.width}
+                height={project.hero.height}
+                sizes="(max-width: 1152px) 100vw, 1088px"
+                preload
+                className="max-h-[78svh] w-full object-cover"
               />
-
-            </section>
-
-            {gridImages.length > 2 && (
-              <section className="w-full border-b border-neutral-800/80 bg-black">
-                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-800/80">
-                  {gridImages.slice(2, 4).map((img, idx) => {
-                    const isReduced =
-                      idx === 0 ||
-                      img.toLowerCase().includes("diagram") ||
-                      img.toLowerCase().includes("flow");
-
-                    return (
-                      <div
-                        key={idx + 2}
-                        className={`relative w-full aspect-[4/3] overflow-hidden bg-neutral-950 group flex items-center justify-center`}
-                      >
-                        <Image
-                          src={img}
-                          alt={`${project.title} detail ${idx + 3}`}
-                          fill
-                          className={`object-center transition-transform duration-700 ease-out ${
-                            isReduced ? "object-contain scale-[1.05]" : "object-cover"
-                          }`}
-                          sizes="(max-width: 640px) 100vw, 480px"
-                        />
-
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-          </>
-        )}
-
-        <section className="p-6 sm:p-10 border-b border-neutral-800/80 bg-black">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-            <div className="lg:col-span-6 flex flex-col justify-start">
-              <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-2 block">
-                Object Notes
-              </span>
-              <RevealText as="h2" className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight mb-5">
-                {objectNotes.heading}
-              </RevealText>
-              <div className="space-y-4 text-sm sm:text-base text-neutral-400 leading-relaxed font-normal">
-                {objectNotes.description.map((paragraph, pIdx) => {
-                  if (paragraph === "THE PROBLEM I SOLVE" || paragraph.startsWith("THE PROBLEM")) {
-                    return (
-                      <h3
-                        key={pIdx}
-                        className="text-xs font-mono uppercase tracking-widest text-neutral-300 pt-3 block"
-                      >
-                        {paragraph}
-                      </h3>
-                    );
-                  }
-                  return <p key={pIdx}>{paragraph}</p>;
-                })}
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="border border-neutral-800/80 rounded-xl overflow-hidden divide-y divide-neutral-800/80 bg-neutral-950/40 text-xs sm:text-sm">
-                <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                  <span className="text-neutral-500 font-mono">Product Type</span>
-                  <span className="text-white font-medium text-right">{objectNotes.specs.productType}</span>
-                </div>
-                <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                  <span className="text-neutral-500 font-mono">Platform</span>
-                  <span className="text-white font-medium text-right">{objectNotes.specs.platform}</span>
-                </div>
-                {objectNotes.specs.deliverables && (
-                  <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                    <span className="text-neutral-500 font-mono">Deliverables</span>
-                    <span className="text-white font-medium text-right ml-4 max-w-[65%]">
-                      {objectNotes.specs.deliverables}
-                    </span>
-                  </div>
-                )}
-                <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                  <span className="text-neutral-500 font-mono">Role</span>
-                  <span className="text-white font-medium text-right">{objectNotes.specs.role}</span>
-                </div>
-                <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                  <span className="text-neutral-500 font-mono">Timeline</span>
-                  <span className="text-white font-medium text-right">{objectNotes.specs.timeline}</span>
-                </div>
-                {objectNotes.specs.projectType && (
-                  <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                    <span className="text-neutral-500 font-mono">Project Type</span>
-                    <span className="text-white font-medium text-right">{objectNotes.specs.projectType}</span>
-                  </div>
-                )}
-                {objectNotes.specs.client && !objectNotes.specs.projectType && (
-                  <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                    <span className="text-neutral-500 font-mono">Client</span>
-                    <span className="text-white font-medium text-right">{objectNotes.specs.client}</span>
-                  </div>
-                )}
-                <div className="p-3.5 sm:p-4 flex items-center justify-between">
-                  <span className="text-neutral-500 font-mono">Year</span>
-                  <span className="text-white font-medium text-right">{objectNotes.specs.year}</span>
-                </div>
-              </div>
             </div>
           </div>
-        </section>
-
-        <section className="p-6 sm:p-10 border-b border-neutral-800/80 bg-black">
-          <div className="flex flex-col gap-6">
-            <div className="border-b border-neutral-800/80 pb-4">
-              <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-1 block">
-                Design &amp; Execution
-              </span>
-              <RevealText as="h2" className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight">
-                {materialMethod.heading}
-              </RevealText>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 pt-2">
-              <div className="flex flex-col gap-4">
-                <h3 className="text-sm font-mono uppercase tracking-wider text-neutral-300 flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                  {materialMethod.materialsFinishTitle || "Materials & Finish"}
-                </h3>
-                <ul className="space-y-3 text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                  {materialMethod.materialsFinish.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span className="text-neutral-600 font-mono mt-0.5">•</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+          <dl className="mx-auto grid max-w-6xl gap-x-8 gap-y-4 px-5 py-7 sm:grid-cols-3 sm:px-8">
+            {project.facts.map((f) => (
+              <div key={f.label}>
+                <dt className="text-base text-stone">{f.label}</dt>
+                <dd className="font-sign text-xl leading-snug font-semibold">{f.value}</dd>
               </div>
+            ))}
+          </dl>
+        </div>
 
-              <div className="flex flex-col gap-4">
-                <h3 className="text-sm font-mono uppercase tracking-wider text-neutral-300 flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                  {materialMethod.productionMethodTitle || "Production Method"}
-                </h3>
-                <ul className="space-y-3 text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                  {materialMethod.productionMethod.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span className="text-neutral-600 font-mono mt-0.5">•</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {project.screens && project.screens.length > 0 && project.galleryLayout !== "single-column-bento" && (
-          <section className="p-6 sm:p-10 border-b border-neutral-800/80 bg-black flex flex-col gap-12">
-            <div className="border-b border-neutral-800/80 pb-4">
-              <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-1 block">
-                Screen Analysis &amp; Redesigns
-              </span>
-              <RevealText as="h2" className="text-2xl sm:text-3xl font-normal font-instrument text-white leading-tight">
-                Iterative Screen Breakdown
-              </RevealText>
-            </div>
-
-            <div className="flex flex-col gap-12">
-              {project.screens.map((screen, idx) => (
-                <div key={idx} className="flex flex-col gap-5 border border-neutral-800/80 rounded-2xl overflow-hidden bg-neutral-950/60 p-5 sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg sm:text-xl font-normal font-instrument text-white">
-                      {screen.title}
-                    </h3>
-                    <span className="text-xs font-mono text-neutral-500 uppercase tracking-widest">
-                      Screen 0{idx + 1}
-                    </span>
-                  </div>
-
-                  <div className="relative w-full aspect-[16/10] sm:h-[440px] rounded-xl overflow-hidden bg-black border border-neutral-800 flex items-center justify-center">
-                    <Image
-                      src={screen.image}
-                      alt={screen.title}
-                      fill
-                      className="object-contain p-4"
-                      sizes="(max-width: 768px) 100vw, 800px"
-                    />
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                    {screen.description}
-                  </p>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-3 border-t border-neutral-800/80">
-                    <div className="flex flex-col gap-2">
-                      <span className="text-xs font-mono uppercase tracking-wider text-rose-400">
-                        UX Friction Identified
-                      </span>
-                      <ul className="space-y-1.5 text-xs text-neutral-400">
-                        {screen.flaws?.map((f, fIdx) => (
-                          <li key={fIdx} className="flex items-start gap-2">
-                            <span className="text-rose-500 mt-0.5">•</span>
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-                        Solution Implemented
-                      </span>
-                      <ul className="space-y-1.5 text-xs text-neutral-400">
-                        {screen.improvements?.map((imp, iIdx) => (
-                          <li key={iIdx} className="flex items-start gap-2">
-                            <span className="text-emerald-500 mt-0.5">•</span>
-                            <span>{imp}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
+        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+          {/* Stops along one line, like the route map inside a suburban coach. */}
+          <ol className="border-l-[6px] border-ir-blue">
+            {project.stops.map((s) => (
+              <li key={s.title} className="relative pb-16 pl-7 last:pb-4 sm:pl-12">
+                <span aria-hidden="true" className="absolute top-1 -left-[15px] size-6 rounded-full border-[6px] border-ir-blue bg-paper" />
+                <h2 className="max-w-[22ch] text-4xl sm:text-5xl">{s.title}</h2>
+                <div className="mt-4 max-w-[62ch] space-y-4">
+                  {s.body.map((b) => <p key={b}>{b}</p>)}
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
+                {s.points && (
+                  <ul className="mt-4 max-w-[62ch] list-[square] space-y-2 pl-5 marker:text-oxblood">
+                    {s.points.map((pt) => <li key={pt} className="pl-1">{pt}</li>)}
+                  </ul>
+                )}
+                {s.figures && <Figures items={s.figures} />}
+              </li>
+            ))}
+          </ol>
 
-        <Footer />
+          <div className="mt-14 flex flex-wrap gap-3">
+            {project.links?.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener" className="plate plate-sign">{l.label}</a>
+            ))}
+            <Link href={`/projects/${next.slug}`} className="plate plate-blue">
+              Next coach: {next.title} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

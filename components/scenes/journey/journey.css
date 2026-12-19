@@ -1,0 +1,95 @@
+/* The world is a 16:9 stage sized by viewport height, so the whole building is always in frame.
+   Everything inside is placed in percent of 1600 x 900. */
+.journey {
+  --w: min(171svh, 250vw);
+  --h: calc(var(--w) * 0.5625);
+  --base: max(0px, calc((100svh - var(--h)) * 0.22));
+  height: 660svh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(#86b9bd 0%, #cfdcb8 30%, #fbdc97 54%, #f7b066 78%);
+}
+.world {
+  position: absolute;
+  left: 50%;
+  bottom: var(--base);
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+}
+.plane { position: absolute; inset: 0; transform-origin: 50% 71.111%; }
+.street { z-index: 2; pointer-events: none; }
+.hero-world { z-index: 5; pointer-events: none; }
+.frame-top { position: absolute; inset: 0; }
+.frame-top, .dusk { z-index: 4; pointer-events: none; }
+.hall { visibility: hidden; }
+/* Stretched as GPU layers while he walks, redrawn sharp the moment he stops */
+.walking :is(.plane, .hall-inner) { will-change: transform; }
+.protagonist { will-change: transform; }
+.frame-top, .dusk { will-change: opacity; }
+/* Phones: passers-by hold their pose while he is the one walking */
+@media (hover: none) { .walking .street svg * { animation-play-state: paused !important; } }
+/* Nothing animates on the side you cannot see */
+.outside .hall *, .outside .hall ::before, .inside .street *, .inside .frame-top * { animation-play-state: paused !important; }
+
+.hero-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem);
+  pointer-events: none;
+}
+.hero-bar a, .hero-bar nav { pointer-events: auto; }
+.enter-hint {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  bottom: 1.25rem;
+  z-index: 6;
+  padding: 0.45rem 0.9rem 0.35rem;
+  background: var(--color-sign);
+  border: 3px solid #15120e;
+  color: #15120e;
+  font-family: var(--font-sign);
+  font-stretch: 85%;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* ---------- His walk ---------- */
+.protagonist { --l: 0; --r: 0; --sway: 0; }
+.char-body { transform: translate(calc(var(--sway) * 3px), calc((var(--l) + var(--r)) * -4px)) rotate(calc(var(--sway) * 1.1deg)); }
+.char-leg { transform-box: view-box; transform-origin: 0 -150px; }
+.char-leg.left { transform: translateX(calc(var(--l) * 4px)) scaleY(calc(1 - var(--l) * 0.2)); }
+.char-leg.right { transform: translateX(calc(var(--r) * -6px)) scaleY(calc(1 - var(--r) * 0.2)); }
+.char-leg.left .sole { opacity: var(--l); }
+.char-leg.right .sole { opacity: var(--r); }
+#char-arm-left, #char-arm-right { transform-box: view-box; }
+#char-arm-left { transform-origin: -46px -244px; transform: rotate(calc(var(--sway) * 4deg)) scaleY(calc(1 - var(--r) * 0.07)); }
+#char-arm-right { transform-origin: 46px -244px; transform: rotate(calc(var(--sway) * 4deg)) scaleY(calc(1 - var(--l) * 0.07)); }
+.walking :is(.char-forearm, .char-head), .looking-up :is(.char-forearm, .char-head) { animation: none; }
+.looking-up .char-head { transform: translateY(5px) scaleY(0.93); transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* ---------- No motion: the same two rooms, one after the other ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .journey { height: auto; }
+  .stage { position: relative; height: auto; overflow: clip; padding-top: 100svh; }
+  .stage > .world { bottom: auto; top: calc(100svh - var(--base) - var(--h)); }
+  .frame-top, .dusk { height: 100svh; bottom: auto; }
+  .enter-hint { display: none; }
+  .hall { visibility: visible; position: relative; inset: auto; z-index: 6; padding: 3rem 0 calc(var(--h) * 0.6); }
+  .hall-inner { position: static; }
+  .hall .world { bottom: 0; }
+  .led { position: relative; bottom: auto; max-height: none; }
+  .led-screen { grid-template-rows: none; }
+  .led-page { grid-area: auto; opacity: 1; pointer-events: auto; }
+}

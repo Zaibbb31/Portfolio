@@ -1,0 +1,108 @@
+.world-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.prop, .walker, .vehicle, .protagonist { position: absolute; height: auto; overflow: visible; }
+.sun {
+  position: absolute;
+  left: 13%;
+  top: 22%;
+  width: 11%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff0bd;
+  box-shadow: 0 0 0 1.6rem #ffe9a855, 0 0 0 4rem #ffe3983a;
+}
+.protagonist {
+  width: 9.2%;
+  left: 45.4%;
+  bottom: 0.4%;
+  z-index: 900;
+}
+.overhead { position: absolute; inset: 0 0 auto; width: 100%; height: 26svh; pointer-events: none; }
+.branch {
+  position: absolute;
+  top: 3.2rem;
+  left: -1.5rem;
+  width: clamp(11rem, 25vw, 25rem);
+  overflow: visible;
+  transform-origin: 0 0;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+/* Low sun from the upper left, plus one film-grain pass */
+.dusk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .06 0 0 0 .4 -.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(112deg, #ffdf9a47 0%, #ffbe6a14 45%, #6b2f3a30 100%);
+}
+/* ---------- Crossing the frame ---------- */
+/* --at is where each one stands when motion is switched off */
+.go-right, .go-left { left: 0; translate: calc(var(--w) * (1.5625 * var(--at) - 0.28)) 0; will-change: transform; animation: cross var(--travel) linear var(--delay) infinite; }
+.go-left { animation-direction: reverse; }
+@keyframes cross {
+  from { translate: calc(var(--w) * -0.28) 0; }
+  to { translate: calc(var(--w) * 1.2825) 0; }
+}
+
+/* ---------- Walk cycle ----------
+   Limbs are drawn on twos: about 12 poses a second, like cel animation, while the figure itself
+   glides smoothly. It suits the drawing and repaints a fifth as often. */
+.walker { --swing: 22deg; --cycle: 1.1s; }
+.walker g { transform-box: view-box; }
+.short-stride { --swing: 12deg; }
+.thigh { transform-origin: 60px 112px; animation: thigh var(--cycle) steps(6) infinite; }
+.shin { transform-origin: 60px 156px; animation: shin var(--cycle) steps(3) infinite; }
+.arm { transform-origin: 60px 66px; animation: thigh var(--cycle) steps(6) infinite; }
+.thigh.far, .shin.far, .arm.near { animation-delay: calc(var(--cycle) / -2); }
+.bob > g { animation: bob calc(var(--cycle) / 2) steps(3) infinite; }
+.plait { transform-box: view-box; transform-origin: 47px 38px; animation: sway var(--cycle) steps(6) infinite alternate; }
+@keyframes thigh {
+  0%, 100% { transform: rotate(calc(var(--swing) * -1)); }
+  50% { transform: rotate(var(--swing)); }
+}
+@keyframes shin {
+  0%, 50%, 100% { transform: rotate(2deg); }
+  72% { transform: rotate(calc(var(--swing) * 2)); }
+}
+@keyframes bob { 0%, 100% { transform: translateY(3px); } 50% { transform: translateY(-2px); } }
+
+/* ---------- Vehicles ---------- */
+.chassis { animation: rattle 0.36s steps(2, jump-none) infinite alternate; }
+.wheel { animation: spin 0.9s steps(11) infinite; }
+.prop .chassis, .prop .wheel { animation: none; }
+@keyframes rattle { from { transform: translateY(-1px); } to { transform: translateY(1.2px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Small life ---------- */
+.steam path { animation: steam 3.2s steps(13) infinite; }
+.steam path + path { animation-delay: -1.6s; }
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(14px); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+.garland { animation: sway 3.4s steps(20) infinite alternate; }
+.thread { animation: thread 1.9s steps(6) infinite alternate; }
+@keyframes thread { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+.tail { transform-box: view-box; transform-origin: 24px 84px; animation: wag 0.42s steps(4) infinite alternate; }
+@keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+.dog-head { transform-box: view-box; transform-origin: 52px 48px; animation: look 9s ease-in-out infinite; }
+@keyframes look { 0%, 40%, 100% { transform: none; } 48%, 70% { transform: rotate(-12deg); } 78% { transform: rotate(5deg); } }
+.peck { transform-origin: 4px -6px; animation: peck 3.6s ease-in-out infinite; }
+@keyframes peck { 0%, 55%, 100% { transform: none; } 62%, 74% { transform: rotate(62deg); } 68% { transform: rotate(40deg); } }
+@keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(2deg); } }
+
+/* ---------- Zaib, waiting ---------- */
+.char-breathe { animation: breathe 3.8s steps(8) infinite; }
+@keyframes breathe { 0%, 100% { transform: none; } 50% { transform: translateY(-1.8px); } }
+.char-head { transform-box: view-box; transform-origin: 0 -268px; animation: glance 15s ease-in-out infinite; }
+@keyframes glance {
+  0%, 12%, 36%, 52%, 92%, 100% { transform: none; }
+  16%, 30% { transform: translateX(-3px) rotate(-7deg); }
+  58%, 86% { transform: translate(3px, 5px) rotate(6deg); }
+}
+.char-forearm { transform-box: view-box; transform-origin: 57px -196px; animation: phone 15s ease-in-out infinite; }
+@keyframes phone {
+  0%, 52%, 92%, 100% { transform: none; }
+  58%, 86% { transform: rotate(38deg) scaleY(0.72); }
+}
