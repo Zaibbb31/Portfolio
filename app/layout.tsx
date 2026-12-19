@@ -24,9 +24,9 @@ export const metadata: Metadata = {
   description:
     "Portfolio of Zaib, a product and UI/UX designer who designs in Figma and builds in React and Next.js. Case studies, UI screens and experiments.",
   icons: {
-    icon: "/avatar.jpeg",
-    shortcut: "/avatar.jpeg",
-    apple: "/avatar.jpeg",
+    icon: [{ url: "/zaib.png", type: "image/png" }],
+    shortcut: "/zaib.png",
+    apple: "/zaib.png",
   },
 };
 
