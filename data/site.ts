@@ -11,11 +11,11 @@ export const SITE = {
 
 /** The card shown when any page is shared: WhatsApp, X, Instagram, LinkedIn and the rest. */
 export const SHARE_IMAGE = {
-  url: "/og-zaib.jpg",
+  url: "/og-zaib-express.jpg",
   width: 1200,
   height: 630,
   type: "image/jpeg",
-  alt: "Railway ticket reading Zaib's Portfolio, Product & UI/UX Designer, with an illustrated portrait of Zaib",
+  alt: "Zaib leaning out of a red train window while a hand passes him chai, beside a yellow station board reading Zaib's Portfolio",
 };
 
 /** The three-line station name board, in the order Indian Railways paints it. */
