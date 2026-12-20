@@ -102,8 +102,6 @@
   place-items: center;
   padding: calc(var(--u) * 4) calc(var(--u) * 6) 0;
   border: 2px solid #7a4f24;
-  position: relative;
-  isolation: isolate;
   background: #dcae6c;
   font-size: calc(var(--u) * 25);
   font-weight: 800;
@@ -111,7 +109,6 @@
   line-height: 1;
   text-align: center;
 }
-.crate::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; z-index: -1; background: #a8743a; }
 .coach-caption:has(.small) { left: calc(var(--u) * 225); right: calc(var(--u) * 225); justify-content: center; background: #f2e6cc; border: calc(var(--u) * 3) solid #15120e; }
 .coach-title.small { font-size: calc(var(--u) * 31); font-stretch: 78%; }
 
