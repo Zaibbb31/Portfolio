@@ -84,7 +84,7 @@
 .ticket-names [lang="hi"] { font-family: var(--font-sign); font-stretch: 78%; font-weight: 800; font-size: clamp(1.5rem, 3.6vw, 2.5rem); line-height: 1.2; }
 .ticket-names .ticket-name { margin-top: 0.2rem; font-size: clamp(2.7rem, 8vw, 6.2rem); }
 .ticket-names [lang="ur"] { font-family: var(--font-urdu); font-size: clamp(1.2rem, 2.6vw, 1.8rem); line-height: 2; text-align: left; }
-.ticket-portrait { display: block; width: 100%; max-width: 10.5rem; height: auto; border: 2px solid var(--print); outline: 5px solid #fffaf0; outline-offset: -7px; }
+.ticket-portrait { display: block; width: 100%; max-width: 10.5rem; height: auto; border: 2px solid var(--print); outline: 5px solid #fffaf0; outline-offset: -7px; background: var(--color-sign); }
 .job + .job { margin-top: 2.75rem; }
 .job h3 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; color: var(--print); }
 .ticket-list { margin-top: 1.5rem; border: 2px solid var(--form); }

@@ -38,10 +38,10 @@ function Front() {
       </div>
       <div className="ticket-stub">
         <Image
-          src="/zaib-portrait.webp"
-          alt="Zaib in sunglasses, looking away from the camera"
+          src="/zaib-avatar.webp"
+          alt="Illustration of Zaib in glasses and a black T-shirt, arms folded"
           width={600}
-          height={679}
+          height={676}
           sizes="168px"
           preload
           className="ticket-portrait"
