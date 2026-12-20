@@ -39,11 +39,12 @@ export default function LedBoard() {
                   <span className="led-name"><span className="sr-only">Platform {p.no}: </span>{p.name}</span>
                   <span className="led-train">{p.train}</span>
                   <span className="led-status">{p.status}</span>
+                  <span className="led-go" aria-hidden="true">GO &gt;</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="led-row led-hint">Keyboard passengers may press 1, 2 or 3</p>
+          <p className="led-row led-hint"><span className="keys">Click a platform, or press 1, 2 or 3</span><span className="touch">Tap a platform to go there</span></p>
         </nav>
       </div>
       <div className="led-ticker" aria-hidden="true">

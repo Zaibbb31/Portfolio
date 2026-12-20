@@ -62,31 +62,6 @@
 
 .board-label { font-family: var(--font-board); font-stretch: 80%; }
 
-/* Enamel station board. Chips sit on the corners and bolt holes, where the sign gets knocked. */
-.name-board {
-  position: relative;
-  background: var(--color-sign);
-  color: #15120e;
-  border: 5px solid #15120e;
-  outline: 7px solid var(--color-sign);
-  text-align: center;
-  font-family: var(--font-sign);
-  font-stretch: 78%;
-  font-weight: 800;
-  line-height: 1;
-}
-.name-board::before,
-.name-board::after {
-  content: "";
-  position: absolute;
-  width: 1.5rem;
-  height: 1rem;
-  background: #7a3d1e;
-  clip-path: polygon(0 0, 62% 0, 48% 30%, 70% 48%, 30% 62%, 22% 100%, 0 78%);
-}
-.name-board::before { left: -12px; top: -12px; }
-.name-board::after { right: -12px; bottom: -12px; transform: rotate(180deg); width: 2.1rem; }
-
 /* Physical push: the sign plate sits on a darker backing and travels into it. */
 .plate {
   display: inline-flex;
@@ -118,18 +93,6 @@
   text-decoration-color: var(--color-ochre);
 }
 .ink-link:hover { text-decoration-color: currentColor; }
-
-/* Card ticket with punched ends. */
-.ticket {
-  --r: 14px;
-  background: #e9d7a6;
-  -webkit-mask:
-    radial-gradient(circle var(--r) at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
-    radial-gradient(circle var(--r) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--r) at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
-    radial-gradient(circle var(--r) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

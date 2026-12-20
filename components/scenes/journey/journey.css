@@ -1,21 +1,30 @@
 /* The world is a 16:9 stage sized by viewport height, so the whole building is always in frame.
    Everything inside is placed in percent of 1600 x 900. */
 .journey {
-  --w: min(171svh, 250vw);
+  /* Screen height with a phone's address bar showing, and with it hidden. The scene is laid out for
+     the first and painted down to the second, so nothing shows through when the bar slides away. */
+  --short: 100svh;
+  --tall: 100lvh;
+  /* Scroll distance on the platforms. Phones cover the same ground in fewer swipes. */
+  --pace: 1;
+  --w: min(1.71 * var(--short), 250vw);
   --h: calc(var(--w) * 0.5625);
   --u: calc(var(--w) / 1600);
-  --base: max(0px, calc((100svh - var(--h)) * 0.22));
-  height: calc(var(--screens) * 100svh);
+  --base: calc(max(0px, (var(--short) - var(--h)) * 0.22) + var(--tall) - var(--short));
+  height: calc((var(--walk) + var(--ride) * var(--pace)) * var(--short) + var(--tall));
 }
+@media (max-aspect-ratio: 4/5), (hover: none) and (pointer: coarse) { .journey { --pace: 0.6; } }
 .stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: var(--tall);
   /* clip, not hidden: focusing a link inside must not scroll the stage sideways */
   overflow: clip;
   isolation: isolate;
   background: linear-gradient(#86b9bd 0%, #cfdcb8 30%, #fbdc97 54%, #f7b066 78%);
 }
+/* Pulled past the last platform, the page shows more platform */
+html:has(.journey) { background: #c4a06e; }
 .world {
   position: absolute;
   left: 50%;
@@ -55,7 +64,7 @@
 .enter-hint {
   position: absolute;
   left: clamp(1rem, 3vw, 2.5rem);
-  bottom: 1.25rem;
+  bottom: calc(1.25rem + var(--tall) - var(--short));
   z-index: 6;
   padding: 0.45rem 0.9rem 0.35rem;
   background: var(--color-sign);
@@ -86,9 +95,9 @@
 /* ---------- No motion: the same two rooms, one after the other ---------- */
 @media (prefers-reduced-motion: reduce) {
   .journey { height: auto; }
-  .stage { position: relative; height: auto; overflow: clip; padding-top: 100svh; }
-  .stage > .world { bottom: auto; top: calc(100svh - var(--base) - var(--h)); }
-  .frame-top, .dusk { height: 100svh; bottom: auto; }
+  .stage { position: relative; height: auto; overflow: clip; padding-top: var(--tall); }
+  .stage > .world { bottom: auto; top: calc(var(--tall) - var(--base) - var(--h)); }
+  .frame-top, .dusk { height: var(--tall); bottom: auto; }
   .enter-hint { display: none; }
   .hall { visibility: visible; position: relative; inset: auto; z-index: 6; padding: 3rem 0 calc(var(--h) * 0.6); }
   .hall-inner { position: static; }

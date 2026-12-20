@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import ExpressContent from "@/components/express/ExpressContent";
 import Footer from "@/components/station/Footer";
 import ModeSwitch from "@/components/station/ModeSwitch";
-import NameBoard from "@/components/station/NameBoard";
-import { EMAIL, RESUME } from "@/data/contact";
-import { SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Express Mode | Zaib",
@@ -29,20 +26,7 @@ export default function ExpressPage() {
           <ModeSwitch mode="express" />
         </div>
       </header>
-      <main id="content">
-        <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
-          <NameBoard />
-          <div className="mt-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="font-sign text-2xl leading-tight font-bold [font-stretch:85%] sm:text-3xl">{SITE.role}</p>
-              <p className="mt-1 text-lg">{SITE.tagline}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <a href={RESUME} target="_blank" rel="noopener" className="plate plate-sign">View Resume</a>
-              <a href={`mailto:${EMAIL}`} className="plate plate-blue">Send an email</a>
-            </div>
-          </div>
-        </div>
+      <main id="content" className="ticket-desk">
         <ExpressContent />
       </main>
       <Footer />

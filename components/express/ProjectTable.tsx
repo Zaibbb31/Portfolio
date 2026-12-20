@@ -11,7 +11,7 @@ export default function ProjectTable() {
   const [active, setActive] = useState<ProjectClass>("case-study");
   return (
     <>
-      <div role="group" aria-label="Travel class" className="flex flex-wrap gap-3">
+      <div role="group" aria-label="Travel class" className="mt-6 flex flex-wrap gap-3">
         {CLASSES.map((c) => (
           <button
             key={c}
@@ -24,22 +24,19 @@ export default function ProjectTable() {
           </button>
         ))}
       </div>
-      <ol className="mt-8 border-t-4 border-ink">
+      <ol className="ticket-list">
         {PROJECTS.filter((p) => p.class === active).map((p) => (
-          <li key={p.slug} className="relative grid gap-x-8 gap-y-5 border-b-2 border-ink py-7 md:grid-cols-[19rem_1fr]">
-            <div className="relative aspect-[16/10] overflow-hidden border-2 border-ink bg-stone">
-              <Image src={p.hero.src} alt="" fill sizes="(max-width: 768px) 100vw, 304px" className="object-cover" />
-            </div>
+          <li key={p.slug} className="ticket-row">
+            <p className="ticket-berth">
+              <span className="ticket-label">Coach</span>
+              <span className="ticket-coach">{p.coach.split(" / ")[0]}</span>
+            </p>
+            <Image src={p.hero.src} alt="" width={p.hero.width} height={p.hero.height} sizes="(max-width: 640px) 100vw, 224px" />
             <div>
-              <p className="board-label text-sm text-oxblood">{p.coach}</p>
-              <h3 className="mt-1 text-3xl sm:text-4xl">
-                <Link href={`/projects/${p.slug}`} className="after:absolute after:inset-0 hover:text-ir-blue">
-                  {p.title}
-                </Link>
-              </h3>
-              <p className="mt-2 max-w-[60ch]">{p.outcome}</p>
-              <p className="mt-2 text-base text-soot">{p.tags.join(" / ")}</p>
-              {p.note && <p className="mt-2 text-base font-bold text-oxblood">{p.note}</p>}
+              <h3><Link href={`/projects/${p.slug}`}>{p.title}</Link></h3>
+              <p className="mt-1.5 max-w-[60ch]">{p.outcome}</p>
+              <p className="mt-2"><span className="ticket-label">Via</span><span className="ticket-value">{p.tags.join(" - ")}</span></p>
+              {p.note && <p className="mt-2"><span className="ticket-label">Remarks</span><span className="ticket-value as-typed">{p.note}</span></p>}
             </div>
           </li>
         ))}

@@ -59,6 +59,7 @@ export default function Journey({ coaches, children }: JourneyProps) {
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
 
+      const stage = el.firstElementChild as HTMLElement;
       const q = (s: string) => el.querySelector(s) as HTMLElement;
       const planes = [...el.querySelectorAll<HTMLElement>("[data-plane]")].map((node) => ({
         node,
@@ -90,8 +91,11 @@ export default function Journey({ coaches, children }: JourneyProps) {
         extra: 0,
       }));
 
+      /** Scroll distance on the platforms against everywhere else, set in journey.css. */
+      let pace = 1;
       let box = { x: 0, y: 0, u: 1, w: 0, h: 0 };
       const measure = () => {
+        pace = Number(getComputedStyle(el).getPropertyValue("--pace")) || 1;
         box = {
           x: world.offsetLeft + world.offsetWidth / 2,
           y: world.offsetTop + (world.offsetHeight * EYE) / 900,
@@ -240,13 +244,15 @@ export default function Journey({ coaches, children }: JourneyProps) {
       gsap.ticker.add(feet);
 
       const follow = (self: ScrollTrigger) => {
-        v = self.progress * end;
+        const at = self.progress * (OUT + (end - OUT) * pace);
+        v = at < OUT ? at : OUT + (at - OUT) / pace;
         draw(v);
       };
       const trigger = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        // Measured on the page itself, so a sliding address bar does not move him
+        end: () => `+=${el.offsetHeight - stage.offsetHeight}`,
         onRefresh: (self) => {
           measure();
           follow(self);
@@ -256,7 +262,10 @@ export default function Journey({ coaches, children }: JourneyProps) {
       measure();
       follow(trigger);
 
-      const scrollFor = (at: number) => trigger.start + (at / end) * (trigger.end - trigger.start);
+      const scrollFor = (at: number) => {
+        const far = at < OUT ? at : OUT + (at - OUT) * pace;
+        return trigger.start + (far / (OUT + (end - OUT) * pace)) * (trigger.end - trigger.start);
+      };
 
       /* Choosing a platform: the glare covers the jump, then the train pulls in by itself. */
       goTo.current = (platform) => {
@@ -325,7 +334,7 @@ export default function Journey({ coaches, children }: JourneyProps) {
   }, []);
 
   return (
-    <div ref={root} className="journey" data-page="-1" style={{ "--screens": (end + 1).toFixed(2) } as React.CSSProperties}>
+    <div ref={root} className="journey" data-page="-1" style={{ "--walk": OUT, "--ride": (end - OUT).toFixed(2) } as React.CSSProperties}>
       <div className="stage">{children}</div>
     </div>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/station/Footer";
 import PageHeader from "@/components/station/PageHeader";
+import { Halt } from "@/components/ticket/parts";
 import Ticket from "@/components/ticket/Ticket";
 import { getProject, PROJECTS, type Figure } from "@/data/projects";
 
@@ -54,20 +55,13 @@ export default async function ProjectPage({ params }: Props) {
         <div className="ticket-roll">
           <Ticket project={project} />
           {project.stops.map((s, i) => (
-            <section key={s.title} className="coupon halt-coupon">
-              <p className="halt-no">
-                <span className="ticket-label">Halt</span>
-                <b>{String(i + 1).padStart(2, "0")}</b>
-              </p>
-              <div className="halt-body">
-                <h2>{s.title}</h2>
-                <div className="mt-4 max-w-[62ch] space-y-4">
-                  {s.body.map((b) => <p key={b}>{b}</p>)}
-                </div>
-                {s.points && <ul>{s.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>}
-                {s.figures && <Figures items={s.figures} />}
+            <Halt key={s.title} no={i + 1} title={s.title}>
+              <div className="mt-4 max-w-[62ch] space-y-4">
+                {s.body.map((b) => <p key={b}>{b}</p>)}
               </div>
-            </section>
+              {s.points && <ul>{s.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>}
+              {s.figures && <Figures items={s.figures} />}
+            </Halt>
           ))}
           <section className="coupon ticket-onward">
             <div>

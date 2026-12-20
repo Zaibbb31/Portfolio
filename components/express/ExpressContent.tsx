@@ -1,92 +1,129 @@
 import Image from "next/image";
 import CopyEmail from "@/components/station/CopyEmail";
+import { Bars, Field, Halt, Stamp, TicketHead } from "@/components/ticket/parts";
 import { CHANNELS, CLOSING_LINE, EMAIL, RESUME } from "@/data/contact";
 import { EXPERIENCE } from "@/data/experience";
-import { ABOUT } from "@/data/site";
+import { PROJECTS } from "@/data/projects";
+import { ABOUT, SITE, STATION_BOARD } from "@/data/site";
 import { GUARDS_VAN, STACK } from "@/data/stack";
 import ProjectTable from "./ProjectTable";
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+const PNR = "310-1234500";
+
+function Front() {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 py-12 sm:py-16">
-      <h2 id={`${id}-title`} className="mb-7 text-4xl sm:text-5xl">{title}</h2>
-      {children}
-    </section>
+    <div className="coupon ticket-front">
+      <div className="ticket-main">
+        <TicketHead />
+        <div className="ticket-names">
+          <p lang="hi">{STATION_BOARD.hindi}</p>
+          <h1 className="ticket-name">{STATION_BOARD.english}</h1>
+          <p lang="ur" dir="rtl">{STATION_BOARD.urdu}</p>
+        </div>
+        <p className="ticket-outcome">{SITE.tagline}</p>
+        <dl className="ticket-form">
+          <Field label="PNR No.">{PNR}</Field>
+          <Field label="Train No. & Name">12345 Zaib Express</Field>
+          <Field label="Coaches" className="row">{PROJECTS.length} projects</Field>
+          <Field label="From" className="half">Brainwaves</Field>
+          <Field label="To" className="half">Build Files</Field>
+          <Field label="Passenger" className="half">{SITE.name}</Field>
+          <Field label="Role" className="half">{SITE.role}</Field>
+          <Field label="Remarks" className="wide">{STATION_BOARD.altitude}</Field>
+        </dl>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href={RESUME} target="_blank" rel="noopener" className="plate plate-sign">View Resume</a>
+          <a href={`mailto:${EMAIL}`} className="plate plate-blue">Send an email</a>
+        </div>
+      </div>
+      <div className="ticket-stub">
+        <Image
+          src="/zaib-portrait.webp"
+          alt="Zaib in sunglasses, looking away from the camera"
+          width={600}
+          height={679}
+          sizes="168px"
+          preload
+          className="ticket-portrait"
+        />
+        <div aria-hidden="true">
+          <span className="ticket-label">PNR No.</span>
+          <span className="ticket-value">{PNR}</span>
+        </div>
+        <div aria-hidden="true">
+          <span className="ticket-label">Halts</span>
+          <span className="ticket-value">5</span>
+        </div>
+        <div aria-hidden="true">
+          <span className="ticket-label">Fare</span>
+          <span className="ticket-value">Your attention</span>
+        </div>
+        <Bars seed="zaib-express" />
+        <Stamp />
+      </div>
+    </div>
   );
 }
 
-/** Every word of the portfolio with none of the scenery. Server rendered. */
+/** Every word of the portfolio on one long ticket, with none of the scenery. Server rendered. */
 export default function ExpressContent() {
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      <Section id="about" title={ABOUT.heading}>
-        <div className="max-w-[62ch] space-y-4 text-lg">
+    <div className="ticket-roll">
+      <Front />
+
+      <Halt no={1} id="about" title={ABOUT.heading}>
+        <div className="mt-4 max-w-[62ch] space-y-4">
           {ABOUT.paragraphs.map((p) => <p key={p}>{p}</p>)}
         </div>
-      </Section>
+      </Halt>
 
-      <Section id="experience" title="Experience">
-        <div className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
+      <Halt no={2} id="experience" title="Experience">
+        <div className="mt-7">
           {EXPERIENCE.map((job) => (
-            <article key={job.company}>
-              <div className="border-y-4 border-double border-ink py-3">
-                <h3 className="text-3xl">{job.company}</h3>
-                <p className="mt-1 text-base">
-                  {job.role}, <span className="whitespace-nowrap">{job.period}</span>
-                </p>
-              </div>
-              <ul className="mt-4 list-[square] space-y-2.5 pl-5 marker:text-oxblood">
-                {job.points.map((pt) => <li key={pt} className="pl-1">{pt}</li>)}
-              </ul>
+            <article key={job.company} className="job">
+              <h3>{job.company}</h3>
+              <dl className="ticket-form">
+                <Field label="Travelling as" className="half">{job.role}</Field>
+                <Field label="Journey dates" className="half">{job.period}</Field>
+              </dl>
+              <ul>{job.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
             </article>
           ))}
         </div>
-      </Section>
+      </Halt>
 
-      <Section id="projects" title="Projects">
+      <Halt no={3} id="projects" title="Projects">
         <ProjectTable />
-      </Section>
+      </Halt>
 
-      <Section id="stack" title="Tech stack">
-        <dl className="border-t-4 border-ink">
+      <Halt no={4} id="stack" title="Tech stack">
+        <dl className="ticket-form">
           {STACK.map((w) => (
-            <div key={w.code} className="grid gap-x-8 gap-y-1 border-b border-ink/50 py-4 md:grid-cols-[19rem_1fr]">
-              <dt className="font-sign text-xl leading-snug font-bold [font-stretch:85%]">{w.category}</dt>
-              <dd>{w.items.join(", ")}</dd>
-            </div>
+            <Field key={w.code} label={w.category} className="wide">
+              <span className="as-typed">{w.items.join(", ")}</span>
+            </Field>
           ))}
         </dl>
-        <p className="mt-5 text-base text-soot">{GUARDS_VAN}</p>
-      </Section>
+        <p className="ticket-remark">{GUARDS_VAN}</p>
+      </Halt>
 
-      <Section id="contact" title="Contact">
-        <div className="ticket grid gap-7 px-8 py-8 sm:grid-cols-[9rem_1fr] sm:px-12 sm:py-10">
-          <Image
-            src="/zaib-portrait.webp"
-            alt="Zaib in sunglasses, looking away from the camera"
-            width={600}
-            height={679}
-            sizes="144px"
-            className="w-28 border-4 border-white sm:w-36"
-          />
-          <div>
-            <p className="font-sign text-3xl leading-tight font-bold [font-stretch:80%] sm:text-4xl">{CLOSING_LINE}</p>
-            <p className="mt-2 break-words">{EMAIL}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a href={`mailto:${EMAIL}`} className="plate plate-blue">Send an email</a>
-              <a href={RESUME} target="_blank" rel="noopener" className="plate plate-sign">View Resume</a>
-              <CopyEmail />
-            </div>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-              {CHANNELS.map((c) => (
-                <li key={c.label}>
-                  <a href={c.href} target="_blank" rel="noopener" className="ink-link">{c.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <Halt no={5} id="contact" title={CLOSING_LINE}>
+        <dl className="ticket-form">
+          <Field label="Email" className="wide">
+            <a href={`mailto:${EMAIL}`} className="ink-link as-typed">{EMAIL}</a>
+          </Field>
+          {CHANNELS.map((c) => (
+            <Field key={c.label} label={c.label} className="row">
+              <a href={c.href} target="_blank" rel="noopener" className="ink-link as-typed">{c.value}</a>
+            </Field>
+          ))}
+        </dl>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href={`mailto:${EMAIL}`} className="plate plate-blue">Send an email</a>
+          <a href={RESUME} target="_blank" rel="noopener" className="plate plate-sign">View Resume</a>
+          <CopyEmail />
         </div>
-      </Section>
+      </Halt>
     </div>
   );
 }

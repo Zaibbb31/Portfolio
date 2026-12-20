@@ -1,5 +1,5 @@
 .hall { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #6b4b34; }
-.hall-inner { position: absolute; inset: 0; transform-origin: 50% calc(100svh - var(--base) - var(--h) * 0.28889); }
+.hall-inner { position: absolute; inset: 0; transform-origin: 50% calc(var(--tall) - var(--base) - var(--h) * 0.28889); }
 
 /* ---------- The red train on Platform 1 ---------- */
 .train {
@@ -47,7 +47,7 @@
   display: flex;
   flex-direction: column;
   width: min(93vw, max(calc(var(--h) * 1.28), 64rem));
-  max-height: calc(100svh - var(--base) - var(--h) * 0.462 - 4.6rem);
+  max-height: calc(var(--tall) - var(--base) - var(--h) * 0.462 - 4.6rem);
   transform: translateX(-50%);
   border: calc(var(--fs) * 0.7) solid #1f2b27;
   outline: 3px solid #3b2a20;
@@ -125,15 +125,17 @@ article.led-page li::before {
 .led-platforms li + li { border-top: 2px dotted #ff5a3c66; }
 .led-platforms a {
   display: grid;
-  grid-template-columns: 3em 1fr 10em 6em;
+  grid-template-columns: 3em 1fr 10em 6em auto;
   align-items: center;
   column-gap: 1em;
   padding: 0.5em 0.4em;
 }
 .led-no, .led-name { font-size: 2.35em; line-height: 1.1; }
 .led-status { text-align: right; }
-.led-platforms a:is(:hover, :focus-visible) { background: var(--led); color: #170505; outline: none; }
-.led-platforms a:is(:hover, :focus-visible) :is(.led-no, .led-name) { color: #170505; text-shadow: none; }
+.led-go { padding: 0.35em 0.8em 0.25em; background: var(--led); color: #170505; font-weight: 800; white-space: nowrap; }
+.led-platforms a:is(:hover, :focus-visible, :active) { background: var(--led); color: #170505; outline: none; }
+.led-platforms a:is(:hover, :focus-visible, :active) .led-go { background: #170505; color: var(--led-bright); }
+.led-platforms a:is(:hover, :focus-visible, :active) :is(.led-no, .led-name) { color: #170505; text-shadow: none; }
 .led-platforms li:first-child .led-status { animation: blink 1.2s steps(1) infinite; }
 .led-hint { margin-top: 0.7em; }
 @keyframes blink { 50% { opacity: 0.25; } }
@@ -168,10 +170,12 @@ article.led-page li::before {
   .led-title { font-size: 1.75em; }
   .led-page { padding: 0.5em 0.8em 0.6em; }
   .led-no, .led-name { font-size: 1.7em; }
-  .led-platforms a { grid-template-columns: 1.8em 1fr auto; padding-block: 0.75em; }
+  .led-platforms a { grid-template-columns: 1.8em auto 1fr auto; column-gap: 0.7em; padding-block: 0.85em; }
+  .led-name { grid-area: 1 / 2 / 2 / 4; }
   .led-train { grid-area: 2 / 2; }
   .led-no { grid-row: 1 / 3; }
-  .led-status { grid-area: 1 / 3 / 3 / 4; }
+  .led-status { grid-area: 2 / 3; padding-left: 0.6em; text-align: left; }
+  .led-go { grid-area: 1 / 4 / 3 / 5; }
 }
 @media (min-width: 701px) and (max-height: 720px) {
   .led { line-height: 1.38; }
@@ -179,4 +183,5 @@ article.led-page li::before {
   .led-page { padding-block: 0.55em 0.6em; }
   .led-roll { margin-top: 0.3em; }
 }
-@media (hover: none) { .led-hint { display: none; } }
+.led-hint .touch { display: none; }
+@media (hover: none) { .led-hint .touch { display: inline; } .led-hint .keys { display: none; } }
