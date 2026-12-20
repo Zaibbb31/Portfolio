@@ -6,6 +6,7 @@ import Footer from "@/components/station/Footer";
 import PageHeader from "@/components/station/PageHeader";
 import { Halt } from "@/components/ticket/parts";
 import Ticket from "@/components/ticket/Ticket";
+import { SHARE_IMAGE } from "@/data/site";
 import { getProject, PROJECTS, type Figure } from "@/data/projects";
 
 export const dynamicParams = false;
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${project.title} | Zaib`,
     description: project.outcome,
-    openGraph: { title: `${project.title} | Zaib`, description: project.outcome, images: [project.hero.src] },
+    openGraph: { title: `${project.title} | Zaib`, description: project.outcome, type: "article", siteName: "Zaib's Portfolio", images: [SHARE_IMAGE] },
   };
 }
 
