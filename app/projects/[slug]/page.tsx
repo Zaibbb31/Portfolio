@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/station/Footer";
 import PageHeader from "@/components/station/PageHeader";
+import Ticket from "@/components/ticket/Ticket";
 import { getProject, PROJECTS, type Figure } from "@/data/projects";
 
 export const dynamicParams = false;
@@ -33,9 +34,8 @@ function Figures({ items }: { items: Figure[] }) {
             width={f.width}
             height={f.height}
             sizes={items.length === 1 ? "(max-width: 800px) 100vw, 768px" : "(max-width: 640px) 100vw, 50vw"}
-            className="h-auto w-full border-2 border-ink"
           />
-          {f.caption && <figcaption className="mt-2 text-base text-soot">{f.caption}</figcaption>}
+          {f.caption && <figcaption>{f.caption}</figcaption>}
         </figure>
       ))}
     </div>
@@ -50,66 +50,39 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <PageHeader back="/express#projects" label="All projects" />
-      <main id="content">
-        {/* The coach side: oxblood livery with the cream window band. */}
-        <div className="bg-oxblood text-paper">
-          <div className="mx-auto max-w-6xl px-5 pt-10 pb-8 sm:px-8 sm:pt-14">
-            <p className="board-label text-sm text-sign">{project.coach}</p>
-            <h1 className="mt-2 text-6xl sm:text-8xl">{project.title}</h1>
-            <p className="mt-4 max-w-[52ch] text-lg sm:text-xl">{project.outcome}</p>
-            {project.note && <p className="mt-3 font-bold text-sign">{project.note}</p>}
-          </div>
-          <div className="border-y-[10px] border-stone bg-ink">
-            <div className="mx-auto max-w-6xl sm:px-8 sm:py-6">
-              <Image
-                src={project.hero.src}
-                alt={project.hero.alt}
-                width={project.hero.width}
-                height={project.hero.height}
-                sizes="(max-width: 1152px) 100vw, 1088px"
-                preload
-                className="max-h-[78svh] w-full object-cover"
-              />
-            </div>
-          </div>
-          <dl className="mx-auto grid max-w-6xl gap-x-8 gap-y-4 px-5 py-7 sm:grid-cols-3 sm:px-8">
-            {project.facts.map((f) => (
-              <div key={f.label}>
-                <dt className="text-base text-stone">{f.label}</dt>
-                <dd className="font-sign text-xl leading-snug font-semibold">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-          {/* Stops along one line, like the route map inside a suburban coach. */}
-          <ol className="border-l-[6px] border-ir-blue">
-            {project.stops.map((s) => (
-              <li key={s.title} className="relative pb-16 pl-7 last:pb-4 sm:pl-12">
-                <span aria-hidden="true" className="absolute top-1 -left-[15px] size-6 rounded-full border-[6px] border-ir-blue bg-paper" />
-                <h2 className="max-w-[22ch] text-4xl sm:text-5xl">{s.title}</h2>
+      <main id="content" className="ticket-desk">
+        <div className="ticket-roll">
+          <Ticket project={project} />
+          {project.stops.map((s, i) => (
+            <section key={s.title} className="coupon halt-coupon">
+              <p className="halt-no">
+                <span className="ticket-label">Halt</span>
+                <b>{String(i + 1).padStart(2, "0")}</b>
+              </p>
+              <div className="halt-body">
+                <h2>{s.title}</h2>
                 <div className="mt-4 max-w-[62ch] space-y-4">
                   {s.body.map((b) => <p key={b}>{b}</p>)}
                 </div>
-                {s.points && (
-                  <ul className="mt-4 max-w-[62ch] list-[square] space-y-2 pl-5 marker:text-oxblood">
-                    {s.points.map((pt) => <li key={pt} className="pl-1">{pt}</li>)}
-                  </ul>
-                )}
+                {s.points && <ul>{s.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>}
                 {s.figures && <Figures items={s.figures} />}
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-14 flex flex-wrap gap-3">
-            {project.links?.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noopener" className="plate plate-sign">{l.label}</a>
-            ))}
-            <Link href={`/projects/${next.slug}`} className="plate plate-blue">
-              Next coach: {next.title} <span aria-hidden="true">→</span>
-            </Link>
-          </div>
+              </div>
+            </section>
+          ))}
+          <section className="coupon ticket-onward">
+            <div>
+              <span className="ticket-label">Onward journey</span>
+              <h2>{next.title}</h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {project.links?.map((l) => (
+                <a key={l.href} href={l.href} target="_blank" rel="noopener" className="plate plate-sign">{l.label}</a>
+              ))}
+              <Link href={`/projects/${next.slug}`} className="plate plate-blue">
+                Board the next coach <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </section>
         </div>
       </main>
       <Footer />

@@ -3,7 +3,7 @@ import { range } from "./draw";
 /** Hazy old-city roofline. No outlines at this distance. */
 export default function Skyline() {
   return (
-    <svg id="layer-skyline" className="world-svg" viewBox="0 0 1600 900" aria-hidden="true">
+    <svg className="world-svg" viewBox="0 0 1600 900" aria-hidden="true">
       <g fill="#d9a56c">
         <path d="M-400 730V520h70v-28h60v28h80v-60h16v-14h44v14h16v44h90v-30h74v46h60v-70h24v-12h40v12h20v50h100v-24h60v250z" />
         <path d="M1180 730V500h60v-36h80v22h40v-50h18v-16h46v16h18v64h80v-40h66v30h50v-56h90v40h80v-26h60v40h140v240z" />

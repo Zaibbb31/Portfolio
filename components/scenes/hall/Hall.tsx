@@ -1,6 +1,7 @@
 import { arch, C, range } from "../exterior/draw";
 import { Prop } from "../exterior/Exterior";
 import { Walker } from "../exterior/People";
+import { Bins, FireBuckets, WeighingMachine } from "../platforms/Furniture";
 import LedBoard from "./LedBoard";
 import Train from "./Train";
 import "./hall.css";
@@ -80,7 +81,7 @@ function Counter({ x, title, hindi }: { x: number; title: string; hindi: string 
 
 const SPINES = ["#a4513a", "#1b3a8c", "#f2e6cc", "#1e7a4f", "#f5b800", "#54407a", "#c9703c", "#3b8286"];
 
-function BookStall({ x }: { x: number }) {
+export function BookStall({ x }: { x: number }) {
   return (
     <g stroke={C.line} strokeWidth="2.5" strokeLinejoin="round">
       <path d={`M${x} 752V556h236v196z`} fill="#14503f" />
@@ -169,7 +170,7 @@ function Floor() {
   );
 }
 
-function Sleeper() {
+export function Sleeper() {
   return (
     <g stroke={C.line} strokeWidth="3" strokeLinejoin="round">
       <ellipse cx="160" cy="126" rx="152" ry="7" fill="#2c1c16" opacity=".35" stroke="none" />
@@ -185,7 +186,7 @@ function Sleeper() {
   );
 }
 
-function Trolley() {
+export function Trolley() {
   return (
     <g stroke={C.line} strokeWidth="3" strokeLinejoin="round">
       <ellipse cx="130" cy="186" rx="120" ry="7" fill="#2c1c16" opacity=".35" stroke="none" />
@@ -228,6 +229,9 @@ export default function Hall() {
           <PlatformEdge />
           <Wall />
           <Floor />
+          <Prop x={268} y={768} h={128} box={[120, 240]}><WeighingMachine /></Prop>
+          <Prop x={556} y={766} h={54} box={[130, 110]}><Bins /></Prop>
+          <Prop x={953} y={766} h={58} box={[220, 130]}><FireBuckets /></Prop>
           <Walker who="office" y={768} start={0.2} />
           <Walker who="saree" y={772} dir={-1} start={0.75} />
           <Walker who="student" y={780} start={0.82} />

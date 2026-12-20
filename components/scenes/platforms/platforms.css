@@ -1,0 +1,135 @@
+.line, .line-front { position: absolute; inset: 0; overflow: clip; opacity: 0; pointer-events: none; }
+.line { z-index: 3; background: linear-gradient(#86b9bd 0%, #cfdcb8 30%, #fbdc97 54%, #f7b066 78%); }
+.line-front { z-index: 6; }
+.on-line .line, .on-line .line-front { opacity: 1; }
+.on-line .line { pointer-events: auto; }
+.on-line .strip, .on-line .platform-train { will-change: transform; }
+/* Evening comes on as he moves from platform to platform */
+.line-night { position: absolute; inset: 0; opacity: 0; background: linear-gradient(#34426e 0%, #7d5d86 34%, #d9846f 62%, #f0a35c 82%); }
+.far-haze { position: absolute; inset: 81% -100% auto; height: 120%; background: #c48a56; }
+.scenery { position: absolute; inset: 0; pointer-events: none; }
+.layer { isolation: isolate; }
+.life { position: absolute; width: var(--w); height: var(--h); }
+/* Off screen, or before the platforms are reached: not drawn, not animated */
+.life.asleep { visibility: hidden; }
+.life.asleep *, .platform-train.away .tail-lamp { animation-play-state: paused !important; }
+.halt { position: absolute; top: calc(var(--u) * 224); left: 0; }
+.halt-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.platform-train { position: absolute; top: 0; left: 0; }
+.platform-train.away { opacity: 0; pointer-events: none; }
+.far .world-svg + .world-svg { left: 47%; top: 3%; }
+.glare { position: absolute; inset: 0; z-index: 7; background: #ffe6ae; opacity: 0; pointer-events: none; }
+
+/* ---------- Platform life ---------- */
+:is(.drip, .platform-blades, .flag-arm, .coach-wheel, .life .garland) { transform-box: view-box; }
+.drip { animation: drip 1.7s steps(9) infinite; }
+@keyframes drip { 0% { transform: none; opacity: 1; } 70% { transform: translateY(26px); opacity: 1; } 71%, 100% { transform: translateY(26px); opacity: 0; } }
+.bulb { animation: lamp 1.2s steps(1) infinite; }
+.zzz { animation: steam 3.6s steps(12) infinite; }
+.platform-blades { transform-origin: 75px 58px; animation: blades 0.4s steps(5) infinite alternate; }
+.flag-arm { transform-origin: 72px 72px; animation: sway 1s steps(8) infinite alternate; }
+.tail-lamp { animation: lamp 1s steps(1) infinite; }
+@keyframes lamp { 50% { fill: #5a1512; } }
+.lamp-stop { fill: #ff4a2e; }
+.cleared .lamp-stop { fill: #4a1512; }
+.cleared .lamp-go { fill: #4dff9a; }
+.coach-wheel { transform: rotate(calc(var(--roll, 0) * 1deg)); }
+
+/* ---------- The two drawings of him ---------- */
+.zaib-side { visibility: hidden; transform-origin: 50% 95.65%; }
+#protagonist { transform-origin: 50% 95.65%; }
+
+/* ---------- Coaches, 900 x 480 world units ---------- */
+.engine { position: absolute; left: calc(var(--u) * 466); top: calc(var(--u) * -22); width: calc(var(--u) * 1190); height: auto; overflow: visible; max-width: none; pointer-events: none; }
+.coach { position: absolute; top: 0; width: calc(var(--u) * 900); height: calc(var(--u) * 480); font-family: var(--font-sign); font-stretch: 85%; color: #15120e; }
+.coach-body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.coach-panel {
+  position: absolute;
+  left: calc(var(--u) * 225);
+  top: calc(var(--u) * 50);
+  width: calc(var(--u) * 450);
+  height: calc(var(--u) * 272);
+  overflow: hidden;
+  border: calc(var(--u) * 5) solid #15120e;
+  background: var(--color-paper);
+}
+.coach-caption {
+  position: absolute;
+  left: calc(var(--u) * 104);
+  right: calc(var(--u) * 104);
+  top: calc(var(--u) * 338);
+  height: calc(var(--u) * 68);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 20);
+  padding-top: calc(var(--u) * 6);
+  line-height: 1;
+}
+.coach-title { font-size: calc(var(--u) * 46); font-weight: 800; white-space: nowrap; }
+.coach-go { font-size: calc(var(--u) * 27); font-weight: 700; white-space: nowrap; color: var(--color-oxblood); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.coach-link:is(:hover, :focus-visible) .coach-panel { border-color: var(--color-sign); }
+.coach-link:is(:hover, :focus-visible) .coach-go { color: var(--color-ir-blue); }
+.coach-link:focus-visible { outline: none; }
+
+/* Mail: one airmail envelope per coach */
+.airmail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.envelope { padding: calc(var(--u) * 14); }
+.envelope-paper { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: calc(var(--u) * 18) calc(var(--u) * 20); background: #fffaf0; line-height: 1.1; }
+.stamp { position: absolute; top: calc(var(--u) * 14); right: calc(var(--u) * 14); width: calc(var(--u) * 78); }
+.envelope-label { font-size: calc(var(--u) * 28); font-weight: 700; color: var(--color-oxblood); }
+.envelope-value { font-size: calc(var(--u) * 40); font-weight: 800; white-space: nowrap; font-stretch: 78%; }
+.coach-copy {
+  position: absolute;
+  right: calc(var(--u) * 104);
+  top: calc(var(--u) * 346);
+  min-height: calc(var(--u) * 52);
+  padding: calc(var(--u) * 6) calc(var(--u) * 18) 0;
+  background: var(--color-sign);
+  border: 2px solid #15120e;
+  font-size: calc(var(--u) * 26);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.coach-copy:hover { background: #ffd24a; }
+
+/* Goods: one crate per tool */
+.crates { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: calc(var(--u) * 5); padding: calc(var(--u) * 6); background: #2c1c16; }
+.crates[data-few] { grid-template-columns: 1fr; }
+.crate {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--u) * 4) calc(var(--u) * 6) 0;
+  border: 2px solid #7a4f24;
+  position: relative;
+  isolation: isolate;
+  background: #dcae6c;
+  font-size: calc(var(--u) * 25);
+  font-weight: 800;
+  font-stretch: 77%;
+  line-height: 1;
+  text-align: center;
+}
+.crate::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; z-index: -1; background: #a8743a; }
+.coach-caption:has(.small) { left: calc(var(--u) * 225); right: calc(var(--u) * 225); justify-content: center; background: #f2e6cc; border: calc(var(--u) * 3) solid #15120e; }
+.coach-title.small { font-size: calc(var(--u) * 31); font-stretch: 78%; }
+
+/* Phones see only the middle of a coach */
+@media (max-aspect-ratio: 4/5) {
+  .coach-caption { left: calc(var(--u) * 170); right: calc(var(--u) * 170); }
+  .coach-caption:has(.small) { left: calc(var(--u) * 215); right: calc(var(--u) * 215); }
+  .coach-copy { right: calc(var(--u) * 170); }
+  .coach-title { font-size: calc(var(--u) * 42); }
+}
+
+/* ---------- No motion: three parked trains, one coach under another ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .line { position: relative; inset: auto; z-index: 6; opacity: 1; pointer-events: auto; padding: 3rem 0; --u: min(1px, calc(100vw / 640)); }
+  .line .world { position: static; width: auto; height: auto; margin: 0; }
+  .line :is(.far, .scenery, .engine, .line-night), .line-front, .glare, .zaib-side { display: none; }
+  .halt { position: static; padding-top: 2rem; }
+  .halt-name { position: static; width: auto; height: auto; clip-path: none; white-space: normal; text-align: center; font-size: 2.5rem; padding: 0 1rem 1.5rem; }
+  .platform-train { position: static; }
+  .coach { position: relative; left: 50% !important; margin: 0 0 1.5rem calc(var(--u) * -450); }
+}

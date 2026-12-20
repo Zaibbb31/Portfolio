@@ -1,0 +1,75 @@
+/* A reservation ticket, printed in two passes: the form in red at the press, the details in dark ink at the counter. */
+.ticket-desk { overflow-x: clip; --desk: #24483f; --form: #9c3517; --print: #1c2340; --notch: 15px; background: var(--desk); padding: clamp(1.25rem, 4vw, 3.5rem) clamp(0.6rem, 3vw, 2rem) clamp(2.5rem, 6vw, 5rem); }
+.ticket-roll { max-width: 72rem; margin-inline: auto; color: var(--print); }
+
+/* Security paper: the railway's name in tiny rows over wavy lines */
+.coupon {
+  position: relative;
+  background:
+    radial-gradient(circle at 0 0, var(--desk) calc(var(--notch) - 0.5px), #0000 var(--notch)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 0, var(--desk) calc(var(--notch) - 0.5px), #0000 var(--notch)) 100% 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 0 100%, var(--desk) calc(var(--notch) - 0.5px), #0000 var(--notch)) 0 100% / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--desk) calc(var(--notch) - 0.5px), #0000 var(--notch)) 100% 100% / 100% 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48'%3E%3Cg fill='none' stroke='%231e7a4f' stroke-opacity='.11'%3E%3Cpath d='M0 8q30-12 60 0t60 0 60 0 60 0M0 20q30-12 60 0t60 0 60 0 60 0M0 32q30-12 60 0t60 0 60 0 60 0M0 44q30-12 60 0t60 0 60 0 60 0'/%3E%3C/g%3E%3Cg font-family='Arial' font-size='7' font-weight='700' letter-spacing='1' fill='%23d0641f' fill-opacity='.14'%3E%3Ctext x='4' y='16'%3EZAIB RAILWAYS%3C/text%3E%3Ctext x='124' y='16'%3EZAIB RAILWAYS%3C/text%3E%3Ctext x='-56' y='40'%3EZAIB RAILWAYS%3C/text%3E%3Ctext x='64' y='40'%3EZAIB RAILWAYS%3C/text%3E%3Ctext x='184' y='40'%3EZAIB RAILWAYS%3C/text%3E%3C/g%3E%3C/svg%3E"),
+    #f8eed6;
+}
+/* Perforation between one coupon and the next */
+.coupon + .coupon::before { content: ""; position: absolute; inset: -1.5px calc(var(--notch) + 4px) auto; border-top: 3px dashed var(--desk); }
+/* Covers the hairline of paper that shows across a notch when a coupon ends on a fraction of a pixel */
+.coupon + .coupon::after { content: ""; position: absolute; inset: -1.5px 0 auto; height: 3px; background: linear-gradient(var(--desk) 0 0) 0 0 / calc(var(--notch) - 1px) 100% no-repeat, linear-gradient(var(--desk) 0 0) 100% 0 / calc(var(--notch) - 1px) 100% no-repeat; }
+
+.ticket-label { display: block; font-family: var(--font-sign); font-stretch: 85%; font-weight: 600; font-size: 1rem; line-height: 1.2; color: var(--form); }
+.ticket-value { display: block; margin-top: 0.2rem; font-family: var(--font-board); font-stretch: 75%; font-weight: 600; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.35; text-transform: uppercase; overflow-wrap: anywhere; }
+
+/* ---------- Front of the ticket ---------- */
+.ticket-front { display: grid; }
+.ticket-main { min-width: 0; padding: clamp(1.25rem, 3vw, 2.25rem); }
+.ticket-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding-bottom: 0.8rem; border-bottom: 3px solid var(--form); color: var(--form); font-family: var(--font-sign); font-stretch: 82%; font-weight: 800; line-height: 1.15; }
+.ticket-head p { font-size: clamp(1.15rem, 2.2vw, 1.6rem); }
+.ticket-name { margin-top: 1.4rem; font-size: clamp(3rem, 9vw, 7rem); font-weight: 800; font-stretch: 76%; line-height: 0.92; color: var(--print); }
+.ticket-outcome { margin-top: 1rem; max-width: 54ch; font-size: clamp(1.0625rem, 1.7vw, 1.25rem); line-height: 1.6; }
+.ticket-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.6rem; border: 2px solid var(--form); border-width: 2px 0 0 2px; }
+.ticket-form > div { padding: 0.6rem 0.8rem 0.65rem; border: solid var(--form); border-width: 0 2px 2px 0; }
+.ticket-form :is(.wide, .row) { grid-column: 1 / -1; }
+.ticket-remark { margin-top: 1rem; font-family: var(--font-board); font-stretch: 75%; font-weight: 600; line-height: 1.45; }
+
+/* Counterfoil */
+.ticket-stub { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 1.25rem 1.5rem; padding: clamp(1.25rem, 3vw, 2.25rem); border-top: 3px dashed var(--desk); }
+.ticket-coach { font-family: var(--font-dots), var(--font-board); font-weight: 900; font-size: 5.5rem; line-height: 0.85; }
+.ticket-bars { display: block; width: 100%; max-width: 14rem; height: 5rem; }
+.ticket-stamp { width: 8rem; rotate: -14deg; color: #4a2f8f; opacity: 0.82; pointer-events: none; animation: stamp 0.28s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@keyframes stamp { from { opacity: 0; scale: 1.7; } }
+
+.ticket-photo { padding: clamp(1.1rem, 2.5vw, 2rem); }
+.ticket-photo img { display: block; width: 100%; height: auto; max-height: 78svh; object-fit: cover; border: 2px solid var(--print); }
+
+/* ---------- One coupon per halt ---------- */
+.halt-coupon { display: grid; gap: 1.1rem; padding: clamp(1.9rem, 4vw, 3.25rem) clamp(1.25rem, 3vw, 2.25rem); }
+.halt-no { display: flex; align-items: baseline; gap: 0.8rem; }
+.halt-no b { font-family: var(--font-dots), var(--font-board); font-weight: 900; font-size: 2.6rem; line-height: 1; }
+.halt-body { min-width: 0; }
+.halt-body h2 { max-width: 22ch; font-size: clamp(2rem, 4.6vw, 3.25rem); color: var(--print); }
+.halt-body ul { margin-top: 1rem; max-width: 62ch; display: grid; gap: 0.5rem; }
+.halt-body li { position: relative; padding-left: 1.9rem; }
+/* Ticks from the examiner's red pencil */
+.halt-body li::before { content: ""; position: absolute; left: 0.3rem; top: 0.42em; width: 0.45rem; height: 0.85rem; border: solid #b3261e; border-width: 0 3px 3px 0; rotate: 40deg; }
+.halt-body figure img { display: block; width: 100%; height: auto; border: 2px solid var(--print); }
+.halt-body figcaption { margin-top: 0.5rem; font-family: var(--font-sign); font-stretch: 85%; font-weight: 600; font-size: 1.1rem; line-height: 1.3; }
+
+.ticket-onward { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; padding: clamp(1.6rem, 3vw, 2.25rem); }
+.ticket-onward h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); color: var(--print); }
+
+@media (min-width: 640px) {
+  .ticket-form { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ticket-form > div, .ticket-form > .row { grid-column: span 2; }
+  .ticket-form > .half { grid-column: span 3; }
+}
+@media (min-width: 900px) {
+  .ticket-front { grid-template-columns: minmax(0, 1fr) 15.5rem; }
+  .ticket-stub { display: flex; flex-direction: column; align-items: start; border-top: 0; border-left: 3px dashed var(--desk); }
+  .ticket-stamp { position: absolute; left: -4.4rem; bottom: 10.5rem; width: 10.5rem; }
+  .ticket-bars { margin-top: auto; height: 7rem; }
+  .halt-coupon { grid-template-columns: 8.5rem minmax(0, 1fr); gap: 2rem; }
+  .halt-no { display: block; }
+  .halt-no b { display: block; margin-top: 0.3rem; font-size: 4.5rem; }
+}

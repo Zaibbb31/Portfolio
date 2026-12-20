@@ -156,7 +156,29 @@ export function Student() {
   );
 }
 
-const CAST = { office: OfficeMan, saree: SareeWoman, porter: Porter, kurta: KurtaMan, student: Student };
+/** Chai, chai, garam chai. */
+export function Hawker() {
+  const skin = SKIN[1];
+  return (
+    <>
+      <Arm side="far" sleeve="#c9b48a" skin={skin} />
+      <Leg side="far" trouser="#3a4a3f" shoe="#4a2f20" />
+      <Leg side="near" trouser="#4e6258" shoe="#5c3a26" />
+      <Torso c="#e8dcc0" d="M45 64Q60 54 74 64L76 126H43Z" />
+      <path d="M47 62l10 30-6 34h-8z" fill="#c23a2b" stroke={C.line} strokeWidth="2" />
+      <Head skin={skin} hair="#2a201c" />
+      <path d="M84 112h26l-3 22H87z" fill="#8a5a38" stroke={C.line} strokeWidth="2.4" />
+      <path d="M88 112l2-9h6l1 9M98 112l1-9h6l1 9" fill="#f2e6cc" stroke={C.line} strokeWidth="1.8" />
+      <Limb d="M60 66L70 94 94 100" w={8} c={skin} />
+      <Limb d="M60 66L68 88" w={13} c="#e8dcc0" />
+      <path d="M86 112q11-24 22 0" fill="none" stroke={C.line} strokeWidth="2" />
+      <path d="M26 152q-4-28 18-28t18 28zM60 142l12-10M34 124q10-16 20 0" fill="#c9c0ac" stroke={C.line} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M30 154h28l-4 7H34z" fill="#f08a2c" stroke={C.line} strokeWidth="2" />
+    </>
+  );
+}
+
+const CAST = { office: OfficeMan, saree: SareeWoman, porter: Porter, kurta: KurtaMan, student: Student, hawker: Hawker };
 
 interface WalkerProps {
   who: keyof typeof CAST;
@@ -170,6 +192,18 @@ interface WalkerProps {
 
 const SPAN = 2500;
 export const heightAt = (y: number) => (y - 640) * 1.18;
+
+/** Someone standing still. */
+export function Stander({ who, x, y, dir = 1, scale = 1 }: { who: keyof typeof CAST; x: number; y: number; dir?: 1 | -1; scale?: number }) {
+  const Figure = CAST[who];
+  const k = (heightAt(y) * scale) / 196;
+  return (
+    <svg className="prop" viewBox="0 0 120 210" aria-hidden="true" style={{ left: `${x / 16}%`, width: `${(120 * k) / 16}%`, bottom: `${(900 - y - 6 * k) / 9}%`, zIndex: Math.round(y) }}>
+      <ellipse cx="60" cy="204" rx="40" ry="5" fill="#3b2418" opacity=".28" />
+      <g transform={dir === -1 ? "matrix(-1 0 0 1 120 0)" : undefined}><Figure /></g>
+    </svg>
+  );
+}
 
 export function Walker({ who, y, dir = 1, start, scale = 1 }: WalkerProps) {
   const Figure = CAST[who];

@@ -50,27 +50,37 @@ function Coach({ x, code }: { x: number; code: string }) {
   );
 }
 
-/** Electric locomotive in the same red, cab at the right-hand end. */
-function Loco({ x }: { x: number }) {
+interface LocoProps { x: number; color?: string; dark?: string; name?: string; line?: number }
+
+/** Electric locomotive, cab at the right-hand end. Every platform repaints the same one. */
+export function Loco({ x, color = RED, dark = RED_DARK, name = "ZAIB EXPRESS 12345", line = 2.5 }: LocoProps) {
   return (
-    <g transform={`translate(${x} 0)`} stroke={C.line} strokeWidth="2.5" strokeLinejoin="round">
+    <g transform={`translate(${x} 0)`} stroke={C.line} strokeWidth={line} strokeLinejoin="round">
       <Bogie x={104} />
       <Bogie x={372} />
       <path d="M130 14l40-30 46 24M136-16h68" fill="none" strokeWidth="4" />
       <path d="M96 22h120v-8H96zM270 22h90v-10h-90z" fill="#6f6c63" />
-      <path d="M2 160V34q0-12 12-12H410q20 0 30 18l34 66v54z" fill={RED} />
+      <path d="M2 160V34q0-12 12-12H410q20 0 30 18l34 66v54z" fill={color} />
       <path d="M2 84h462l11 22v10H2z" fill={BAND} />
-      <path d="M2 148h472v12H2z" fill={RED_DARK} stroke="none" />
+      <path d="M2 148h472v12H2z" fill={dark} stroke="none" />
       <path d="M396 40h26q8 0 12 8l14 30h-52z" fill="#35474a" />
+      {/* Driver, horns, cattle guard, number plate */}
+      <path d="M404 83q0-14 12-14t12 14z" fill="#a9c0cf" strokeWidth="1.2" />
+      <path d="M410 62q0-8 7-8t7 8-7 9-7-9z" fill="#8d5a3a" strokeWidth="1.2" />
+      <path d="M409 60q0-9 8-9t9 8z" fill="#231814" strokeWidth="1" />
+      <path d="M418 20l14-5v10zM418 13l14-5v10z" fill="#c9a24a" strokeWidth="1.2" />
+      <path d="M452 160h24l-4 20h-18zM458 160l-2 20M466 160v20" fill="#3a3632" strokeWidth="1.2" />
+      <path d="M18 92h66v14H18z" fill="#fff6dc" strokeWidth="1.2" />
+      <text x="51" y="103" textAnchor="middle" fontSize="11" fontWeight="800" fill="#15120e" stroke="none" style={{ fontFamily: "var(--font-sign)" }}>WAP-7 31026</text>
       <path d="M404 74l14-30h8l-14 30z" fill="#fff" opacity=".25" stroke="none" />
       <path d="M352 44h30v36h-30z" fill="#35474a" />
       {range(5).map((i) => (
-        <path key={i} d={`M${48 + i * 56} 42h40v28h-40zM${52 + i * 56} 50h32M${52 + i * 56} 58h32`} fill={RED_DARK} strokeWidth="1.8" />
+        <path key={i} d={`M${48 + i * 56} 42h40v28h-40zM${52 + i * 56} 50h32M${52 + i * 56} 58h32`} fill={dark} strokeWidth="1.8" />
       ))}
       <circle cx="462" cy="126" r="7" fill="#fff2c2" />
       <path d="M474 146h14v12h-14z" fill="#2c2a28" />
       <text x="190" y="138" textAnchor="middle" fontSize="20" fontWeight="800" fill={BAND} stroke="none" style={{ fontFamily: "var(--font-sign)" }}>
-        ZAIB EXPRESS 12345
+        {name}
       </text>
     </g>
   );
