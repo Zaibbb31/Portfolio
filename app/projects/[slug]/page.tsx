@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import StopBody from "@/components/ticket/StopBody";
 import Footer from "@/components/station/Footer";
 import PageHeader from "@/components/station/PageHeader";
 import { Halt } from "@/components/ticket/parts";
 import Ticket from "@/components/ticket/Ticket";
 import { SHARE_IMAGE } from "@/data/site";
-import { getProject, PROJECTS, type Figure } from "@/data/projects";
+import { getProject, PROJECTS } from "@/data/projects";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => PROJECTS.map(({ slug }) => ({ slug }));
@@ -24,26 +24,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function Figures({ items }: { items: Figure[] }) {
-  const cols = items.length === 1 ? "" : items.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2";
-  return (
-    <div className={`mt-8 grid gap-6 ${cols}`}>
-      {items.map((f) => (
-        <figure key={f.src} className={items.length === 1 ? "max-w-3xl" : undefined}>
-          <Image
-            src={f.src}
-            alt={f.alt}
-            width={f.width}
-            height={f.height}
-            sizes={items.length === 1 ? "(max-width: 800px) 100vw, 768px" : "(max-width: 640px) 100vw, 50vw"}
-          />
-          {f.caption && <figcaption>{f.caption}</figcaption>}
-        </figure>
-      ))}
-    </div>
-  );
-}
-
 export default async function ProjectPage({ params }: Props) {
   const project = getProject((await params).slug);
   if (!project) notFound();
@@ -57,11 +37,7 @@ export default async function ProjectPage({ params }: Props) {
           <Ticket project={project} />
           {project.stops.map((s, i) => (
             <Halt key={s.title} no={i + 1} title={s.title}>
-              <div className="mt-4 max-w-[62ch] space-y-4">
-                {s.body.map((b) => <p key={b}>{b}</p>)}
-              </div>
-              {s.points && <ul>{s.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>}
-              {s.figures && <Figures items={s.figures} />}
+              <StopBody stop={s} />
             </Halt>
           ))}
           <section className="coupon ticket-onward">

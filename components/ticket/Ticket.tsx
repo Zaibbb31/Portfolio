@@ -15,7 +15,8 @@ export default function Ticket({ project }: { project: Project }) {
         <div className="ticket-main">
           <TicketHead />
           <h1 className="ticket-name">{project.title}</h1>
-          <p className="ticket-outcome">{project.outcome}</p>
+          {project.headline && <p className="ticket-headline">{project.headline}</p>}
+          <p className="ticket-outcome">{project.intro ?? project.outcome}</p>
           <dl className="ticket-form">
             <Field label="PNR No.">{pnr}</Field>
             <Field label="Train No. & Name">{train} Zaib Express</Field>
