@@ -1,6 +1,8 @@
+import { HALL_BOARDS } from "@/data/boards";
 import { arch, C, range } from "../exterior/draw";
 import { Prop } from "../exterior/Exterior";
 import { Walker } from "../exterior/People";
+import { BoardFace } from "../platforms/Boards";
 import { Bins, FireBuckets, WeighingMachine } from "../platforms/Furniture";
 import LedBoard from "./LedBoard";
 import Train from "./Train";
@@ -99,7 +101,7 @@ export function BookStall({ x }: { x: number }) {
       {range(5).map((i) => <path key={i} d={`M${x + 8 + i * 46} 692v-10h38v10z`} fill={i % 2 ? "#f2e6cc" : "#c23a2b"} strokeWidth="1.6" />)}
       <path d={`M${x - 10} 590l12-38h232l12 38z`} fill="#f2e6cc" />
       <text x={x + 118} y="579" textAnchor="middle" fontSize="20" fontWeight="800" fill="#6b1f24" stroke="none" style={{ fontFamily: "var(--font-sign)", fontStretch: "86%" }}>
-        NEWS &amp; GOOD SPACING
+        READ MORE, GUESS LESS
       </text>
     </g>
   );
@@ -130,6 +132,9 @@ function Wall() {
       <Counter x={-76} title="TICKETS" hindi="टिकट" />
       <Counter x={110} title="ENQUIRY" hindi="पूछताछ" />
       <BookStall x={1370} />
+      {/* Clear of the LED board, which hangs between them */}
+      <g transform="translate(-22 424) scale(.5)"><BoardFace board={HALL_BOARDS[0]} /></g>
+      <g transform="translate(1400 414) scale(.48)"><BoardFace board={HALL_BOARDS[1]} /></g>
       {/* Platform 1 sign, hung in the middle arch */}
       <g>
         <path d="M724 500v22M876 500v22" stroke={C.line} strokeWidth="5" />

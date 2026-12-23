@@ -41,7 +41,7 @@ export function WaterTaps() {
       <ellipse cx="160" cy="184" rx="148" ry="6" fill="#7fa3a6" opacity=".7" stroke="none" />
       <path d="M10 6h280v46H10z" fill="#1b5aa0" />
       <Sign x={150} y={26} size={19} fill="#fff" hi>पीने का पानी</Sign>
-      <Sign x={150} y={45} size={17} fill="#fff">DRINKING WATER</Sign>
+      <Sign x={150} y={45} size={17} fill="#fff">DRINK WATER. TAKE BREAKS.</Sign>
       <path d="M18 52h264v84H18z" fill="#eef0e6" />
       <path d={range(10).map((i) => `M${44 + i * 24} 52v84`).join("") + "M18 73h264M18 94h264M18 115h264"} stroke="#b9c3bd" strokeWidth="1.5" />
       <path d="M18 94h264v21H18z" fill="#5c9aa5" opacity=".5" stroke="none" />
@@ -78,8 +78,8 @@ export function WeighingMachine() {
         return <circle key={i} className="bulb" style={{ animationDelay: `${(i % 4) * -0.3}s` }} cx={(60 + Math.cos(a) * 41.5).toFixed(1)} cy={(54 + Math.sin(a) * 41.5).toFixed(1)} r="4" fill={["#f5b800", "#7ad08a", "#ff9470", "#9ccbdc"][i % 4]} strokeWidth="1.2" />;
       })}
       <path d="M40 112h40v34H40z" fill="#f2e6cc" strokeWidth="2" />
-      <Sign x={60} y={127} size={13}>WEIGHT</Sign>
-      <Sign x={60} y={141} size={12} fill="#6b1f24">&amp; FORTUNE</Sign>
+      <Sign x={60} y={127} size={13}>PAGE</Sign>
+      <Sign x={60} y={141} size={12} fill="#6b1f24">WEIGHT</Sign>
       <path d="M46 160h28v8H46zM50 184h20v14H50z" fill="#2c1c16" strokeWidth="2" />
       <Sign x={60} y={179} size={11} fill="#f2e6cc">₹2 ONLY</Sign>
     </g>
@@ -124,7 +124,7 @@ export function FoodStall() {
       {range(6).map((i) => <path key={i} d={`M${234 + i * 10} 171l5-10 5 10z`} fill="#d89a3a" strokeWidth="1.4" />)}
       <path d="M36 194h308v56H36z" fill="#f2e6cc" />
       <Sign x={190} y={218} size={20} fill="#6b1f24" hi>चाय · समोसा · बिस्कुट</Sign>
-      <Sign x={190} y={241} size={16}>NO PLASTIC · NO DARK PATTERNS</Sign>
+      <Sign x={190} y={241} size={16}>CLEAR PRICES · NO HIDDEN FEES</Sign>
       <path d="M4 60L22 14h336l18 46z" fill="#f2e6cc" />
       {range(7).map((i) => <path key={i} d={`M${26 + i * 50} 14h25l2 46h-29z`} fill="#c23a2b" strokeWidth="1.5" />)}
       <path d="M96 20h188v34H96z" fill={C.sign} />

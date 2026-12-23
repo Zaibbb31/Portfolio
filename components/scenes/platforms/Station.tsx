@@ -1,5 +1,7 @@
+import { BRIDGE_NOTICES, FLOOR_LINES, POST_NOTICES } from "@/data/boards";
 import { PLATFORMS } from "@/data/station";
 import { arch, C, range } from "../exterior/draw";
+import { Hoardings } from "./Boards";
 import { Paan, StationBoard } from "./Furniture";
 import { BRIDGES, DECK, HALL_FLIGHT, LANDING, RISE, STOPS, TREAD, type Flight } from "./route";
 
@@ -77,6 +79,7 @@ export function Tracks() {
         </g>
       ))}
       <Overhead />
+      <Hoardings />
       {STOPS.map((x) => <FarCrowd key={x} x={x} />)}
       <path d={`M${LEFT} 616h${WIDE}v34h-${WIDE}z`} fill="#b08d66" />
       <path d={`M${LEFT} 616h${WIDE}`} stroke="#d9b98a" strokeWidth="5" />
@@ -109,7 +112,7 @@ function Ground() {
       <path d={`M${LEFT} 690h${WIDE}`} stroke={C.line} strokeWidth="3" />
       <path d={`M${LEFT} 752h${WIDE}M${LEFT} 796h${WIDE}M${LEFT} 858h${WIDE}M${LEFT} 946h${WIDE}`} stroke="#a98657" strokeWidth="3" />
       <path d={`M${LEFT} 858h${WIDE}v88h-${WIDE}z`} fill="#b59263" opacity=".55" />
-      {STOPS.map((x) => (
+      {STOPS.map((x, stop) => (
         <g key={x}>
           <path d={`M${x + 150} 826q50-16 104-4 40 12-8 22-70 10-112-2-18-8 16-16z`} fill="#8fa6a0" opacity=".6" />
           <path d={`M${x + 176} 828q30-8 58-2`} stroke="#e6efe2" strokeWidth="3" fill="none" opacity=".8" />
@@ -117,8 +120,8 @@ function Ground() {
           <Paan x={x - 505} y={744} s={0.9} />
           <Paan x={x + 470} y={790} s={0.7} />
           <g fill="#fffaf0" fontSize="22" fontWeight="800" textAnchor="middle" style={sign} opacity=".85">
-            <text x={x - 205} y="746">STAND BEHIND THE YELLOW LINE</text>
-            <text x={x + 170} y="746">MIND THE 8PX GAP</text>
+            <text x={x - 205} y="746">{FLOOR_LINES[stop][0]}</text>
+            <text x={x + 170} y="746">{FLOOR_LINES[stop][1]}</text>
           </g>
         </g>
       ))}
@@ -142,10 +145,10 @@ function Canopy({ i }: { i: number }) {
           {[0, 1, 2].map((n) => <path key={n} d={`M${x + d - 11} ${694 - n * 26}l22-12v13l-22 12z`} fill={C.sign} strokeWidth="2" />)}
           <circle cx={x + d} cy="318" r="21" fill={C.sign} />
           <text x={x + d} y="329" textAnchor="middle" fontSize="31" fontWeight="800" fill="#15120e" stroke="none" style={sign}>{i + 1}</text>
-          <path d={`M${x + d - 52} 470h104v56h-104z`} fill={d < 0 ? "#1b5aa0" : "#fffaf0"} />
+          <path d={`M${x + d - 68} 470h136v56h-136z`} fill={d < 0 ? "#1b5aa0" : "#fffaf0"} />
           <g textAnchor="middle" fontWeight="800" stroke="none" fill={d < 0 ? "#fff" : "#b3261e"} style={sign}>
-            <text x={x + d} y="493" fontSize="17" lang="hi">{d < 0 ? "कतार में रहें" : "थूकना मना है"}</text>
-            <text x={x + d} y="515" fontSize="15">{d < 0 ? "PLEASE QUEUE" : "DO NOT SPIT"}</text>
+            <text x={x + d} y="493" fontSize="17" lang="hi">{POST_NOTICES[i][d < 0 ? 0 : 1].hindi}</text>
+            <text x={x + d} y="515" fontSize="15">{POST_NOTICES[i][d < 0 ? 0 : 1].text}</text>
           </g>
           {d > 0 ? (
             <>
@@ -226,7 +229,7 @@ function FlightFront({ f }: { f: Flight }) {
       {/* Lettering is flipped back so it reads the right way on either slope */}
       {f.steps > 12 && [0.2, 0.55, 0.88].map((t, n) => (
         <g key={t} transform={`translate(${run * t} ${-top * t + 24}) rotate(-34.9) scale(${f.dir} 1)`} stroke="none" fill="#f2e6cc" textAnchor="middle" fontSize="20" fontWeight="800" style={sign}>
-          {n % 2 ? <text lang="hi" y="2">कृपया बाएँ चलें</text> : <text y="2">KEEP LEFT</text>}
+          {n % 2 ? <text lang="hi" y="2">कृपया बाएँ चलें</text> : <text y="2">ALIGN LEFT</text>}
         </g>
       ))}
     </g>
@@ -248,14 +251,14 @@ function BridgeBack({ i }: { i: number }) {
       <path d={`M${from - 60} ${roof}l36 -52h${w + 48}l36 52z`} fill="#a8482f" />
       {range(13).map((n) => <path key={n} d={`M${from - 4 + n * ((w + 8) / 12)} ${roof - 50}v49`} stroke="#843c2c" strokeWidth="2.5" />)}
       <path d={`M${from - 60} ${roof}${range(Math.round((w + 120) / 28)).map(() => "l14 18 14-18").join("")}z`} fill="#f2e6cc" strokeWidth="2" />
-      {/* Wire mesh above the rail, tube lights, and stains right beside the notice */}
+      {/* Wire mesh above the rail, tube lights, and a notice hung clear of the posts and the handrail */}
       <path d={range(26).map((n) => `M${from + n * (w / 26)} ${DECK - 100}l${w / 26} -52M${from + (n + 1) * (w / 26)} ${DECK - 100}l${-w / 26} -52`).join("")} stroke={IRON_DARK} strokeWidth="1.4" opacity=".7" />
       <path d={`M${from} ${DECK - 152}h${w}`} stroke={IRON_DARK} strokeWidth="5" />
       {[-222, 222].map((d) => <path key={d} d={`M${mid + d - 20} ${roof + 22}h40v8h-40z`} fill="#fffbe6" strokeWidth="2" />)}
-      <path d={`M${mid - 48} ${DECK - 92}h96v56h-96z`} fill="#fffaf0" />
+      <path d={`M${mid - 120} ${DECK - 160}h116v56h-116z`} fill="#fffaf0" />
       <g stroke="none" textAnchor="middle" fontWeight="800" fill="#b3261e" style={sign}>
-        <text x={mid} y={DECK - 69} fontSize="17" lang="hi">थूकना मना है</text>
-        <text x={mid} y={DECK - 48} fontSize="15">DO NOT SPIT</text>
+        <text x={mid - 62} y={DECK - 136} fontSize="17" lang="hi">{BRIDGE_NOTICES[i].hindi}</text>
+        <text x={mid - 62} y={DECK - 115} fontSize="15">{BRIDGE_NOTICES[i].text}</text>
       </g>
       <Paan x={from + 34} y={DECK - 60} />
       <Paan x={mid - 12} y={DECK - 22} s={0.8} />
@@ -305,8 +308,9 @@ function HallWall() {
       {/* What a station wall collects over a hundred years */}
       <g stroke="none" textAnchor="middle" style={sign} fontWeight="800" fill="#7a2b29">
         <text x="-470" y="196" fontSize="54" lang="hi">शुभ यात्रा</text>
-        <text x="-470" y="240" fontSize="34">HAPPY JOURNEY</text>
-        <text x="260" y="150" fontSize="19">CLEAN LAYERS, CLEAN STATION</text>
+        <text x="-470" y="240" fontSize="34">HAPPY USER JOURNEY</text>
+        <text x="260" y="146" fontSize="24">LABEL YOUR BAGS.</text>
+        <text x="260" y="176" fontSize="24">NAME YOUR LAYERS.</text>
       </g>
       <path d="M142 590V96M142 260q60 18 120 0t118 4" fill="none" stroke="#6b5646" />
       <path d="M166 330h186v178H166z" fill="#6a4128" />
@@ -318,7 +322,7 @@ function HallWall() {
           <circle cx={x + w / 2} cy={y + 2} r="2.5" fill="#c23a2b" stroke="none" />
         </g>
       ))}
-      <text x="259" y="357" textAnchor="middle" fontSize="16" fontWeight="800" fill="#f2e6cc" stroke="none" style={sign}>RESERVATION CHART</text>
+      <text x="259" y="357" textAnchor="middle" fontSize="16" fontWeight="800" fill="#f2e6cc" stroke="none" style={sign}>USER FLOW CHART</text>
       <path d="M-272 262h124v50h-124z" fill="#1b3a8c" />
       <g stroke="none" textAnchor="middle" fill="#fff" fontWeight="800" style={sign}>
         <text x="-210" y="284" fontSize="18" lang="hi">स्टेशन मास्टर</text>

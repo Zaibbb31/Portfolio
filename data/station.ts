@@ -14,8 +14,8 @@ export const PLATFORMS: Platform[] = [
 ];
 
 export const ANNOUNCEMENTS = [
-  "Attention please. Passengers are requested not to center divs on the tracks.",
+  "Attention please. Keep your luggage close, and your main button closer.",
   "The Zaib Express will shortly arrive on Platform 1.",
-  "Unattended layers will be grouped and renamed.",
-  "Lorem ipsum is not permitted on railway premises.",
+  "If you see an unattended layer, please name it.",
+  "If a sign confuses you, the sign is wrong, not you.",
 ];
