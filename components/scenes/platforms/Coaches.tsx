@@ -266,7 +266,8 @@ export function MailTrain() {
 }
 
 const WAGONS = [...STACK, { code: "GUARD", category: "Guard's Van", items: GUARDS_VAN.split(" · ") }];
-export const COACH_COUNTS = [PROJECTS.length, LETTERS.length, WAGONS.length];
+/** The goods train has one more vehicle than it has wagons: The End. */
+export const COACH_COUNTS = [PROJECTS.length, LETTERS.length, WAGONS.length + 1];
 const PAINT = [["#7a3d1e", "#5c2c14"], ["#4e6258", "#384841"], ["#8a5a24", "#694317"]];
 
 export function GoodsTrain() {
@@ -278,7 +279,7 @@ export function GoodsTrain() {
           const [body, dark] = PAINT[i % PAINT.length];
           return (
             <Coach key={w.code} train={2} i={i}>
-              <WagonBody body={body} dark={dark} code={w.code} last={i === WAGONS.length - 1} />
+              <WagonBody body={body} dark={dark} code={w.code} last={false} />
               <div className="coach-panel crates" data-few={w.items.length < 5 || undefined}>
                 {w.items.map((item) => <span key={item} className="crate">{item}</span>)}
               </div>
@@ -286,6 +287,14 @@ export function GoodsTrain() {
             </Coach>
           );
         })}
+        <Coach train={2} i={WAGONS.length}>
+          <WagonBody body="#a3262a" dark="#701719" code="LAST" last />
+          <div className="coach-panel the-end">
+            <p className="the-end-title">The End</p>
+            <p className="the-end-hindi" lang="hi">समाप्त</p>
+          </div>
+          <p className="coach-caption"><span className="coach-title small">Thanks for travelling</span></p>
+        </Coach>
       </ul>
     </>
   );

@@ -112,6 +112,12 @@
 .coach-caption:has(.small) { left: calc(var(--u) * 225); right: calc(var(--u) * 225); justify-content: center; background: #f2e6cc; border: calc(var(--u) * 3) solid #15120e; }
 .coach-title.small { font-size: calc(var(--u) * 31); font-stretch: 78%; }
 
+/* The last coach of the last train, painted like the closing card of an old film */
+.the-end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 14); background: #15120e; color: var(--color-sign); line-height: 1; text-align: center; }
+.the-end::before { content: ""; position: absolute; inset: calc(var(--u) * 12); border: calc(var(--u) * 3) solid currentColor; }
+.the-end-title { font-size: calc(var(--u) * 112); font-weight: 800; white-space: nowrap; }
+.the-end-hindi { font-size: calc(var(--u) * 44); font-weight: 700; color: #f2e6cc; }
+
 /* Phones see only the middle of a coach */
 @media (max-aspect-ratio: 4/5) {
   .coach-caption { left: calc(var(--u) * 170); right: calc(var(--u) * 170); }
