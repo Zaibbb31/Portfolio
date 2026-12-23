@@ -4,155 +4,152 @@ const sketch = (n: string, title: string, text: string) => w(`lexora/${n}`, 1200
 
 export const LEXORA: Stop[] = [
   {
-    title: "The problem space",
+    title: "The case study in one minute",
     cards: [
-      {
-        title: "Product Goal",
-        text: "Make legal guidance approachable by letting users ask questions freely, learn from community experiences, and stay informed throughout their journey.",
-      },
-      {
-        title: "User problem",
-        text: "People hesitate to seek legal help due to high costs and jargon. When they do take services, tracking documents and communication is fragmented and stressful.",
-      },
+      { tag: "The problem", title: "Legal help is hard to start and hard to follow", text: "Cost and jargon stop people from asking. Once they hire a lawyer, they are left chasing updates." },
+      { tag: "My answer", title: "Ask freely, then stay informed", text: "A free community for the first question, and a Case Desk that keeps files, messages and progress together once a case begins." },
+      { tag: "Where it stands", title: "Designed, not yet measured", text: "I have no results to claim. The last two halts cover what I would fix and how I would test it." },
     ],
     parts: [
       {
-        title: "User Journey Storyboard",
-        figures: [
-          sketch("storyboard-1", "01 — A question comes up", "Faces a legal question but hesitates to consult a lawyer due to uncertainty and costs."),
-          sketch("storyboard-2", "02 — Finding the right help isn't easy", "Searching online brings dense jargon, while booking consultations feels intimidating."),
-          sketch("storyboard-3", "03 — Even after hiring a lawyer, uncertainty remains", "Once he seeks legal services, he still struggles to get document updates, communicate with his lawyer, and understand what's happening next."),
-          sketch("storyboard-4", "04 — Legal support needs to feel simpler", "A centralized space to ask questions, consult verified lawyers, and track case progress."),
+        title: "What I did",
+        points: [
+          "Drew the client's journey as a storyboard, from the first question to an open case.",
+          "Set the product strategy: Ask, Learn and Manage.",
+          "Designed the three screens that carry it: Ask Community, Case Desk and Case Status History.",
+          "Defined what success would look like, and what would prove me wrong.",
         ],
       },
     ],
   },
   {
-    title: "Product strategy and vision",
+    title: "The worry doesn't end when you find a lawyer",
+    thinking: "It is tempting to treat this as a search problem: help people find a lawyer and you are done. The storyboard says otherwise. The third frame, after he has hired someone, is as stressful as the first.",
+    figures: [
+      sketch("storyboard-1", "1. A question comes up", "He isn't sure it is serious enough to pay for, so he puts it off."),
+      sketch("storyboard-2", "2. Getting help feels intimidating", "Searching online brings jargon. Booking a consultation feels like a big step."),
+      sketch("storyboard-3", "3. He hires a lawyer and still feels lost", "Documents, messages and updates are scattered, and he doesn't know what happens next."),
+      sketch("storyboard-4", "4. What he needs is one place", "Somewhere to ask, reach a verified lawyer and see how the case is going."),
+    ],
+    after: ["So I designed for two moments: before someone has a case, and while they are waiting on one."],
+  },
+  {
+    title: "One app for two states of mind",
+    thinking: "Someone with a question is curious and cautious. Someone with a case is anxious and wants facts. Mixing the two on one screen would serve neither, so Ask and Case Desk each get their own tab.",
     cards: [
-      { tag: "Accessibility", title: "Ask", text: "A free, welcoming space to ask legal questions without intimidation or upfront fees." },
-      { tag: "Community", title: "Learn", text: "Explore public queries and learn from real situations and verified answers shared by others." },
-      { tag: "Transparency", title: "Manage", text: "A central workspace to access documents, message your lawyer, and follow timeline updates." },
+      { tag: "Before a case", title: "Ask", text: "Raise a question without a fee or an appointment." },
+      { tag: "Before a case", title: "Learn", text: "Read real questions from others, with answers from verified professionals." },
+      { tag: "During a case", title: "Manage", text: "Open documents, message the lawyer and follow the timeline." },
+    ],
+    figures: [
+      sketch("strategy-1", "Before Lexora", "He has an everyday legal question and nowhere easy to take it."),
+      sketch("strategy-2", "Ask and learn", "He finds people with the same problem, and answers he can read for free."),
+      sketch("strategy-3", "Connect", "When he needs more, he talks to his own lawyer in the app."),
+      sketch("strategy-4", "Stay in control", "Files and progress sit together, so he doesn't have to chase anyone."),
+    ],
+    quote: "Legal help shouldn't end with just finding a lawyer. People deserve to stay informed, supported, and in control throughout their journey.",
+  },
+  {
+    title: "Decision 1: let people ask before they commit",
+    thinking: "The user's real question here is “Can I ask this without looking foolish?” Seeing that others have asked about loans and online fraud answers it before they type a word.",
+    figures: [
+      w("lexora/ask-community", 1000, 1250, "Ask community screen with questions from other users", "Ask Community", "The screen opens on other people's questions, not on an empty form.", [
+        { title: "Questions first.", text: "Loans, trademarks, fraud and property, in the words people actually use." },
+        { title: "Reply counts.", text: "They show at a glance that people do get answers here." },
+        { title: "Ask a Question stays at the top.", text: "It is always in reach, but reading comes first." },
+        { title: "Unanswered has its own tab.", text: "Open questions stay visible instead of sinking down the list." },
+      ]),
     ],
     parts: [
       {
-        title: "The Connected Experience",
-        figures: [
-          { ...sketch("strategy-1", "01 · Ask", "Has an everyday legal question but doesn't know whom to approach or if it warrants fees."), notes: [{ title: "Before:", text: "No approachable place to start." }] },
-          { ...sketch("strategy-2", "02 · Learn", "Ask Lexora lets users post questions and discover real answers from verified community queries."), notes: [{ title: "Solution:", text: "A shared space for legal questions and learning." }] },
-          { ...sketch("strategy-3", "03 · Connect", "Clients communicate directly with their assigned lawyer through a dedicated case channel."), notes: [{ title: "Solution:", text: "Direct lawyer communication through Case Desk." }] },
-          { ...sketch("strategy-4", "04 · Stay in control", "Access all case documents and live status milestones in one place without chasing updates."), notes: [{ title: "Solution:", text: "A centralized case management experience." }] },
-        ],
-        quote: "\"Legal help shouldn't end with just finding a lawyer. People deserve to stay informed, supported, and in control throughout their journey.\"",
-        after: [
-          "Lexora connects two experiences: an open community to discover answers freely, and a dedicated Case Desk for active clients — bringing clarity from the first question to case resolution.",
+        title: "The trade-off",
+        cards: [
+          { tag: "The easy option", title: "Lead with “Book a consultation”", text: "It is closer to revenue, but it asks for money at the point where people are least sure." },
+          { tag: "My call", title: "Lead with free questions", text: "People get value before they pay, and one answer can help everyone who reads it." },
+          { tag: "What it costs", title: "Trust has to be earned", text: "An open forum needs moderation, and it must be clear which answers come from a professional." },
         ],
       },
     ],
   },
   {
-    title: "Core user flows",
-    body: ["Primary experience · Case management & community legal support"],
+    title: "Decision 2: put the whole case on one desk",
+    thinking: "A client opens this for one of a few reasons: to find a file, message the lawyer or check progress. I gave each one a button instead of making people learn a menu.",
+    figures: [
+      w("lexora/case-desk", 1000, 1250, "Case desk screen with documents, lawyer chat, updates and history", "Case Desk", "One home for everything that is usually spread across calls, chats and email.", [
+        { title: "Case status first.", text: "The main card says whether a case is active. Here there isn't one, so it offers a way to start." },
+        { title: "Four shortcuts.", text: "Documents, Chat with Lawyer, Case Updates and Case History." },
+        { title: "Always one tap away.", text: "Case Desk sits in the bottom bar, beside Ask." },
+      ]),
+    ],
     parts: [
       {
-        title: "Two Connected Experiences",
+        title: "The trade-off",
         cards: [
-          { title: "Ask Community", text: "Open forum to raise questions freely and learn from real queries." },
-          { title: "Case Management", text: "Dedicated workspace for active clients to track milestones and talk to counsel." },
+          { tag: "The easy option", title: "Keep using the apps people have", text: "Chat and email are familiar, but nobody can see the whole case in either." },
+          { tag: "My call", title: "One workspace per client", text: "Files, messages and progress live next to each other, so nothing has to be hunted down." },
+          { tag: "What it costs", title: "Lawyers have to use it too", text: "If the lawyer keeps replying elsewhere, the desk goes stale. Their side needs as much design as the client's." },
         ],
-        figures: [
-          w("lexora/ask-community", 1000, 1250, "Ask community screen with questions from other users", "Screen 1 — Ask community", "Users explore real questions, discover answers to similar challenges, and get reliable direction.", [
-            { title: "Open access", text: "Explore questions shared by other users." },
-            { title: "Everyday concerns", text: "Loans, property, and fraud situations." },
-            { title: "Learn from others", text: "Find answers to similar problems." },
-            { title: "Ask freely", text: "Raise queries without fear or upfront fees." },
-          ]),
-          w("lexora/case-desk", 1000, 1250, "Case desk screen with files, messages and case log", "Screen 2 — Case Desk", "Access case documents, updates, and direct lawyer communication without juggling scattered apps.", [
-            { title: "One workspace", text: "All case information in one reliable place." },
-            { title: "Quick essentials", text: "Files, lawyer messaging, and case log." },
-            { title: "Clear overview", text: "Immediate awareness of active cases." },
-          ]),
-          w("lexora/case-status", 1000, 1250, "Case status timeline from filing to resolution", "Screen 3 — Case Status History", "Users follow progress through a structured timeline from submission to final resolution.", [
-            { title: "Know where you stand", text: "Current case stage is clearly highlighted." },
-            { title: "Visual timeline", text: "Clear milestones from filing to resolution." },
-            { title: "No uncertainty", text: "See completed, ongoing, and next stages." },
-            { title: "Live updates", text: "Instant notifications on milestone shifts." },
-          ]),
-        ],
-      },
-      {
-        tag: "Case Management Outcome",
-        title: "Managing an ongoing case",
-        body: ["Fewer manual follow-ups and complete certainty across the client journey."],
-        cards: [
-          { title: "Transparency", text: "Users know where their case stands." },
-          { title: "Accessibility", text: "Documents & lawyer in one tap." },
-          { title: "Confidence", text: "Control replaces guesswork." },
-        ],
-        after: ["More visibility, fewer follow-up calls, and greater confidence throughout."],
-      },
-      {
-        tag: "Community Outcome",
-        title: "Asking legal questions freely",
-        body: ["Users don't just ask questions; they learn from shared experiences."],
-        cards: [
-          { title: "Accessibility", text: "Easy to ask without hesitation." },
-          { title: "Shared learning", text: "Learn from real community queries." },
-          { title: "Engagement", text: "A helpful, growing knowledge base." },
-        ],
-        after: ["Legal knowledge becomes accessible through authentic community answers."],
       },
     ],
   },
   {
-    title: "Module breakdown and psychology",
+    title: "Decision 3: answer “What's happening?” before they call",
+    thinking: "Legal work has long quiet stretches. Silence feels like something has gone wrong, even when it hasn't. I can't make a case move faster, but I can show where it is.",
+    figures: [
+      w("lexora/case-status", 1000, 1250, "Case status timeline from registration to resolution", "Case Status History", "The case is shown as four stages, from registered to resolved.", [
+        { title: "Current status on top.", text: "The short answer comes first. The detail is below for those who want it." },
+        { title: "Past, present and next.", text: "Completed stages have a tick and a date. Later ones stay visible, so the end is in sight." },
+        { title: "Plain words.", text: "“Under Review” comes with a sentence that explains it." },
+        { title: "Updates by choice.", text: "One switch turns notifications on, so people don't need to keep checking." },
+      ]),
+    ],
+    parts: [
+      {
+        title: "The trade-off",
+        cards: [
+          { tag: "The easy option", title: "Show every event in a log", text: "Complete, but it hands the client the job of working out what matters." },
+          { tag: "My call", title: "Four stages anyone can read", text: "People see where they stand in a few seconds." },
+          { tag: "What it costs", title: "Real cases aren't this tidy", text: "They stall and go backwards. The stages need a way to say so honestly." },
+        ],
+        quote: "I wanted legal support to feel approachable. Ask removes the hesitation around asking early questions, while Case Desk eliminates the uncertainty of active casework.",
+      },
+    ],
+  },
+  {
+    title: "What I would fix next",
+    thinking: "Looking at these screens as a critic, three things stand out. I would sort them out before adding any new feature.",
     cards: [
-      { tag: "Ask", title: "“Can I ask this without hesitation?”", text: "Legal questions feel intimidating. A dedicated space lets users raise everyday concerns freely and learn from real discussions." },
-      { tag: "Track", title: "“What's happening with my case?”", text: "Eliminates repetitive check-ins. A structured timeline makes each stage and upcoming milestone easy to understand." },
-      { tag: "Manage", title: "“Where can I find everything?”", text: "Case files, lawyer messaging, and milestone updates stay accessible in one central workspace for peace of mind." },
-    ],
-    parts: [
-      {
-        tag: "User Experience Loops",
-        title: "Community Experience Loop",
-        cards: [
-          { title: "Legal concern →", text: "Trigger" },
-          { title: "Ask freely →", text: "Engagement" },
-          { title: "Explore answers →", text: "Discovery" },
-          { title: "Informed action ↺", text: "Next step" },
-        ],
-      },
-      {
-        title: "Case Management Loop",
-        cards: [
-          { title: "Legal service →", text: "Trigger" },
-          { title: "Open Case Desk →", text: "Access" },
-          { title: "Track progress →", text: "Transparency" },
-          { title: "Connect lawyer ↺", text: "Support" },
-        ],
-      },
-      {
-        title: "Closing design rationale",
-        quote: "I wanted legal support to feel approachable. Ask removes the hesitation around asking early questions, while Case Desk eliminates the uncertainty of active casework — giving users the freedom to ask and the confidence to stay informed.",
-      },
+      { tag: "Privacy", title: "Let people ask anonymously", text: "The community shows full names beside legal problems. For debt or fraud, that alone could stop someone from posting." },
+      { tag: "Clarity", title: "Say who acts next, and when", text: "“Next steps are being taken” is reassuring but vague. A name and an expected date would do more to prevent a follow-up call." },
+      { tag: "Priority", title: "Shrink the banner once a case is open", text: "On Case Desk it takes the best space on the screen. An active client should see their case there." },
     ],
   },
   {
-    title: "Outcomes: hypotheses, not results",
-    body: ["Validating whether the redesign makes legal support approachable, case progress transparent, and clients confident throughout."],
-    table: {
-      head: ["Metric", "Question", "Expected"],
-      rows: [
-        ["Question engagement", "Do users feel comfortable asking legal questions?", "Up"],
-        ["Community exploration", "Do users explore questions shared by others?", "Up"],
-        ["Case visibility", "Can users clearly understand their case status?", "Up"],
-        ["Document access", "Can clients locate case documents immediately?", "Up"],
-        ["Lawyer communication", "Can clients connect directly with their lawyer?", "Up"],
-        ["Support uncertainty", "Do manual follow-up calls decrease?", "Down"],
-      ],
-    },
-    after: [
-      "Success isn't measured by feature count, but by friction reduced. We want to validate whether users ask earlier, understand case progress effortlessly, and feel truly in control of their legal journey.",
+    title: "How I would know it works",
+    thinking: "These are hypotheses, not results. The one I would watch most closely is follow-up calls. If the timeline does its job, clients shouldn't need to ring to ask what is happening.",
+    parts: [
+      {
+        title: "First, watch people use it",
+        points: [
+          "Find out if someone else has had the same loan problem. Do they read, or go straight to asking?",
+          "Tell me what stage this case is at and what comes next. Can they say it in their own words?",
+          "Find the last document your lawyer sent. Do they go to Case Desk without help?",
+        ],
+      },
+      {
+        title: "Then, measure it",
+        table: {
+          head: ["Metric", "What it tells me", "Expected"],
+          rows: [
+            ["Questions asked", "People feel safe enough to ask.", "Up"],
+            ["Questions read", "They learn from others' cases.", "Up"],
+            ["Case status views", "They check the app for progress.", "Up"],
+            ["Messages in the app", "Lawyer and client both use the desk.", "Up"],
+            ["Follow-up calls", "The timeline answers the question.", "Down"],
+          ],
+        },
+        after: ["I would be wrong if people view the timeline and still call. That would mean the stages look clear but don't tell them what they need."],
+      },
     ],
   },
 ];
@@ -162,191 +159,183 @@ const phone = (n: string, title: string, text: string, notes?: Figure["notes"]) 
 
 export const PAYTM: Stop[] = [
   {
-    title: "Random rewards make users stop caring.",
-    body: [
-      "Most UPI apps work the same way, so rewards are one of the few ways to stand out. Paytm gives a scratch card after some eligible payments, but the reward is random and often irrelevant. After enough misses, people stop opening the cards.",
-    ],
-    phones: true,
-    figures: [
-      w("paytm/flow-shriram", 630, 546, "Shriram Kumar, who pays via Paytm UPI", "Shriram pays", "A regular Paytm UPI user pays ₹500 at a kirana store."),
-      phone("problem-1", "He gets a scratch card", "Its value stays hidden until he scratches it, with no guarantee it's something he wants. That alone is reason enough not to redeem it.", [
-        { title: "Uncertain value", text: "What's inside stays hidden until it's scratched" },
-      ]),
-      phone("problem-2", "He scratches it", "The reward is random. Nothing he does changes it.", [
-        { title: "No control", text: "Nothing he does changes what he gets" },
-      ]),
-      phone("problem-3", "It doesn't suit him", "A jewellery coupon with a ₹3,999 minimum, from a brand he doesn't shop with.", [
-        { title: "Irrelevant", text: "A brand he doesn't shop with, and a ₹3,999 minimum" },
-      ]),
+    title: "The case study in one minute",
+    cards: [
+      { tag: "The problem", title: "Random rewards get ignored", text: "A scratch card hides its value and often misses. After enough misses, people stop opening them." },
+      { tag: "My answer", title: "Choose the reward, then earn it", text: "People pick what they want, and everyday payments move them towards it." },
+      { tag: "Where it stands", title: "A concept, not a launch", text: "I made this on my own, without Paytm or its data. The last two halts cover the risks and how I would test it." },
     ],
     parts: [
       {
-        tag: "What users end up with",
-        title: "A random coupon they'll probably never use",
-        body: ["Next time, the card goes unopened."],
-        cards: [
-          { title: "He closes the card", text: "Next time, he has no particular reason to choose Paytm." },
-          { title: "Ignored", text: "After enough misses, the next card goes unopened" },
+        title: "What I did",
+        points: [
+          "Followed one user, Shriram, from a ₹500 kirana payment to a coupon he can't use.",
+          "Set a strategy in three stages: Choose, Build and Play.",
+          "Designed 13 screens for first-time, returning and established users.",
+          "Planned a staged test, with one number that must not get worse.",
         ],
       },
     ],
   },
   {
-    title: "The problem space",
+    title: "Random rewards teach people to stop looking",
+    thinking: "It would be easy to blame the size of the reward. What stood out to me is that Shriram has no say at any point. A bigger random coupon would still be random.",
     cards: [
-      { title: "Business goal", text: "Bring users back to make their next payment with Paytm UPI, and build a lasting preference for the app." },
-      { title: "User problem", text: "Users get rewards they can't use, with no say in what they receive. So they have little reason to open the next card, or to choose Paytm next time." },
+      { tag: "What the business wants", title: "The next payment", text: "Most UPI apps work the same way, so rewards are one of the few reasons to prefer one." },
+      { tag: "What Shriram wants", title: "Something he can use", text: "He gets rewards he didn't ask for, with conditions he finds out about last." },
     ],
-    figures: [
-      w("paytm/storyboard-1", 487, 423, "Shriram at the kirana", "1", "Shriram is a regular at his local kirana. He pays with whichever UPI app he opens first."),
-      w("paytm/storyboard-2", 501, 423, "Shriram makes a ₹500 payment", "2", "₹500 for the week's groceries. Quick and easy, like always."),
-      w("paytm/storyboard-3", 483, 424, "A scratch card pops up", "3", "A scratch card pops up after the payment. He's excited and starts scratching."),
-      w("paytm/storyboard-4", 489, 411, "An irrelevant jewellery coupon", "4", "He gets a reward card of no use: 32% off jewellery, irrelevant to him."),
-      w("paytm/storyboard-5", 501, 411, "Shriram swipes the card away", "5", "A few payments later, the cards keep missing. This time he swipes it away without opening it."),
-      w("paytm/storyboard-6", 480, 409, "Shriram has no reason to prefer Paytm", "6", "No reason to prefer Paytm, so he picks another UPI app. The reward construct gave him nothing to come back for."),
+    parts: [
+      {
+        title: "The flow today",
+        phones: true,
+        figures: [
+          w("paytm/flow-shriram", 630, 546, "Shriram Kumar, who pays via Paytm UPI", "Shriram pays", "He is a regular Paytm user, paying ₹500 at a kirana store."),
+          phone("problem-1", "He gets a scratch card", "It says congratulations, but not what he has won."),
+          phone("problem-2", "He scratches it", "Nothing he does changes what is underneath."),
+          phone("problem-3", "It doesn't suit him", "Jewellery, from a brand he doesn't shop with, and only above ₹3,999."),
+        ],
+      },
+      {
+        title: "What that does over time",
+        figures: [
+          w("paytm/storyboard-1", 487, 423, "Shriram at the kirana", "1. He has a choice of apps", "He pays with whichever UPI app he opens first."),
+          w("paytm/storyboard-2", 501, 423, "Shriram makes a ₹500 payment", "2. The payment goes well", "₹500 for the week's groceries. Quick, like always."),
+          w("paytm/storyboard-3", 483, 424, "A scratch card pops up", "3. The card gets his hopes up", "He is excited and starts scratching."),
+          w("paytm/storyboard-4", 489, 411, "An irrelevant jewellery coupon", "4. The reward lets him down", "32% off jewellery is no use to him."),
+          w("paytm/storyboard-5", 501, 411, "Shriram swipes the card away", "5. He learns to ignore it", "A few misses later, he swipes the card away unopened."),
+          w("paytm/storyboard-6", 480, 409, "Shriram has no reason to prefer Paytm", "6. Any app will do", "The reward gave him nothing to come back for."),
+        ],
+      },
     ],
   },
   {
-    title: "Product strategy and vision",
+    title: "Choice first, progress second, variety last",
+    thinking: "The order matters more than the ideas. Choice answers the actual complaint, so it goes first. Progress and categories only make sense once people believe the reward is real.",
     cards: [
-      { tag: "Onboarding", title: "Choose →", text: "After an eligible payment, users pick a reward that's ready to claim." },
-      { tag: "Activation", title: "Build →", text: "Once they understand the experience, they can work towards a chosen reward over multiple payments." },
-      { tag: "Power user · Later", title: "Play", text: "Test category choice and variation in progress, not a random reward." },
+      { tag: "New user", title: "Choose", text: "Pick a reward and claim it after one eligible payment." },
+      { tag: "Returning user", title: "Build", text: "Pick a reward and earn it over more than one payment." },
+      { tag: "Regular, later", title: "Play", text: "Set favourite categories. Progress varies, but the reward doesn't." },
     ],
     figures: [
-      w("paytm/strategy-1", 596, 409, "Shriram picks headphones as his reward", "1 · Choose", "After paying at the kirana, Shriram picks the reward he actually wants: headphones."),
-      w("paytm/strategy-2", 596, 409, "Shriram enjoying his headphones", "2 · Choose", "The headphones arrive. He chose them, so he uses them and enjoys them."),
-      w("paytm/strategy-3", 596, 409, "A first payment gets the next reward partway", "3 · Build", "Next time, a reward unlocks over more than one payment. The first payment gets it partway."),
-      w("paytm/strategy-4", 596, 409, "Shriram paying at a cafe", "4 · Build", "He pays at the café with Paytm too. Each payment brings the reward closer, and paying with Paytm becomes a habit."),
-      w("paytm/strategy-5", 596, 409, "Everyday payments moving him to the next reward", "5 · Play", "As a regular, everyday payments keep moving him towards the next reward."),
-      w("paytm/strategy-6", 596, 409, "Shriram choosing reward categories", "6 · Play", "He picks categories and rewards freely. Only the progress is set by the app, by payment type and amount."),
+      w("paytm/strategy-1", 596, 409, "Shriram picks headphones as his reward", "Choose", "After paying at the kirana, he picks headphones."),
+      w("paytm/strategy-2", 596, 409, "Shriram enjoying his headphones", "Choose", "He wanted them, so he uses them."),
+      w("paytm/strategy-3", 596, 409, "A first payment gets the next reward partway", "Build", "The next reward takes more than one payment. The first gets him partway."),
+      w("paytm/strategy-4", 596, 409, "Shriram paying at a cafe", "Build", "He has a reason to pay with Paytm at the café too."),
+      w("paytm/strategy-5", 596, 409, "Everyday payments moving him to the next reward", "Play", "As a regular, his usual payments keep moving him forward."),
+      w("paytm/strategy-6", 596, 409, "Shriram choosing reward categories", "Play", "He sets the categories. The app only sets the progress."),
     ],
     quote: "I'd earn the right to add complexity. First, make the reward clear and let people choose it. If a controlled test shows a clear, repeatable improvement in repeat payments and D7/D14 retention, I'd test visible progress. Only after that would I explore categories.",
-    after: ["Onboarding is the early period of use, not one payment. Users get time to understand the simple version first."],
   },
   {
-    title: "The 3-Step Selection & Progress Loop",
-    body: ["Choice architecture · From payment success to goal redemption"],
+    title: "Decision 1: replace chance with choice",
+    thinking: "The user's question here is “Is this for me?” He should be able to answer it before he commits, so the offer and its minimum spend are on the card, and the terms are one tap away.",
+    phones: true,
+    figures: [
+      phone("first-1", "He's told he can choose", "The receipt offers a choice instead of a mystery."),
+      phone("first-2", "Three real offers", "He swipes between cards. Each one names the brand, the discount and the minimum spend.", [
+        { title: "One task.", text: "Choose a card. Nothing else competes with it." },
+      ]),
+      phone("first-3", "He picks one", "The button says “Confirm boAt voucher”, so he knows what he is agreeing to."),
+      phone("first-4", "It's his", "The reward he chose, ready to claim after one payment.", [
+        { title: "No surprises.", text: "The conditions are repeated before he claims." },
+      ]),
+    ],
     parts: [
       {
-        tag: "Onboarding",
-        title: "First-time user",
-        body: ["One eligible payment, choose a card, and the reward they chose is unlocked and ready to claim."],
-        phones: true,
-        figures: [
-          phone("first-1", "He's told he can choose", "The receipt says up front that he gets to pick the reward.", [
-            { title: "Choice up front", text: "Tell users they get to pick the reward" },
-          ]),
-          phone("first-2", "Real offers, side by side", "Each card shows the product and the exact offer.", [
-            { title: "One clear ask", text: "Choose a card. Nothing else." },
-            { title: "Terms first", text: "Visible before confirming" },
-          ]),
-          phone("first-3", "He picks one", "The button names the brand he's confirming.", [
-            { title: "Offer visible", text: "Product and offer shown before picking" },
-          ]),
-          phone("first-4", "Unlocked, ready to claim", "The reward he chose, after one eligible payment.", [
-            { title: "No surprises", text: "The exact reward they picked" },
-          ]),
-        ],
-      },
-      {
-        tag: "What users end up with",
-        title: "The reward they picked, ready to claim",
-        body: ["A reward he chose is one he's more likely to use."],
+        title: "The trade-off",
         cards: [
-          { title: "Chosen", text: "The exact reward they picked, ready to claim." },
-          { title: "Relevant", text: "Something they wanted, so it gets used." },
-          { title: "Clear", text: "Value and terms were visible before they started." },
-        ],
-        after: ["A reward they wanted is more likely to be redeemed."],
-      },
-      {
-        tag: "Activation",
-        title: "Returning user",
-        body: ["Choose a new reward. The first payment starts progress; the next one completes it. The two-payment split is an example."],
-        phones: true,
-        figures: [
-          phone("returning-1", "Payment 1 starts progress", "He's told one more payment completes the reward.", [
-            { title: "Progress started", text: "Half a card, and what the rest needs." },
-          ]),
-          phone("returning-2", "He chooses the next reward", "The same picker, with the payments needed shown up front."),
-          phone("returning-3", "1 of 2 payments", "Progress is visible straight away; the locked half stays grey.", [
-            { title: "Locked half", text: "Stays grey until the next payment" },
-          ]),
-          phone("returning-4", "A reminder on Home", "Progress sits next to Scan & pay, without pressure.", [
-            { title: "Reminder", text: "Progress card on Home" },
-            { title: "Counted payments", text: "Shows which payments counted" },
-          ]),
-          phone("returning-5", "Payment 2 completes it", "An eligible payment he already meant to make.", [
-            { title: "Completion", text: "The second half fills in here" },
-          ]),
-          phone("returning-6", "Ready to claim", "The reward he chose, fully unlocked."),
-        ],
-      },
-      {
-        tag: "What users end up with",
-        title: "A goal they set, and finished",
-        body: ["Two small moments of progress, one reward he chose."],
-        cards: [
-          { title: "Clear goal", text: "Terms and payments needed shown before choosing." },
-          { title: "Progress", text: "Payment 1 starts it, payment 2 completes it." },
-          { title: "Reminder", text: "Visible on Home, so the next payment has a reason." },
-        ],
-        after: ["The reward they picked is what they claim, so they come back to finish it."],
-      },
-      {
-        tag: "Future",
-        title: "Established user",
-        body: ["Choose categories, then see each payment move the goal by a different amount. The reward is never random; only the progress varies."],
-        phones: true,
-        figures: [
-          phone("established-1", "His goal on Home", "An active reward, how far along it is, and a way to set preferences.", [
-            { title: "Active goal", text: "Progress carried over from earlier payments" },
-            { title: "Preferences", text: "One tap to set what he shops for" },
-          ]),
-          phone("established-2", "He sets his preferences", "He picks the categories his future rewards come from.", [
-            { title: "Categories, not brands", text: "He sets the pool; the exact reward is still his pick" },
-          ]),
-          phone("established-3", "Progress varies", "This payment added 30%. The next might add more or less.", [
-            { title: "Variable step", text: "A different amount each time; the reward itself never changes" },
-          ]),
+          { tag: "The easy option", title: "Make the random reward bigger", text: "It costs more and can still miss." },
+          { tag: "My call", title: "Let him pick from three", text: "Enough to feel like a choice, few enough to decide on quickly." },
+          { tag: "What it costs", title: "An extra step after paying", text: "He can close it at any time, and the payment is already complete before it appears." },
         ],
       },
     ],
   },
   {
-    title: "Module breakdown and psychology",
-    cards: [
-      { tag: "Choose", title: "“Is this for me?”", text: "A reward he picked feels relevant, so he comes back for it." },
-      { tag: "Build", title: "“Am I getting closer?”", text: "“1 of 2 payments” shows the goal is underway." },
-      { tag: "Play", title: "“What's next?”", text: "Reminder, payment, progress, then a new goal." },
+    title: "Decision 2: give the next payment a reason",
+    thinking: "Now the question is “Am I getting closer?” I only ask for a second payment once the first reward has kept its promise. And I start him at halfway, because he has already paid once.",
+    phones: true,
+    figures: [
+      phone("returning-1", "Halfway already", "His payment counts straight away. One more finishes it."),
+      phone("returning-2", "He picks the goal", "It is the same picker as before, with the extra payment explained up front."),
+      phone("returning-3", "1 of 2 payments", "The locked reward shows what he is working towards."),
+      phone("returning-4", "A reminder on Home", "Progress sits where he already goes to pay.", [
+        { title: "Proof.", text: "The kirana payment is marked “Counted”, so he can trust the total." },
+      ]),
+      phone("returning-5", "Payment 2 completes it", "He was buying chai anyway."),
+      phone("returning-6", "Ready to claim", "The same reward he chose at the start."),
     ],
     parts: [
       {
+        title: "The trade-off",
         cards: [
-          { title: "Home reminder →", text: "Trigger" },
-          { title: "Eligible payment →", text: "Action" },
-          { title: "Visible progress →", text: "Reward" },
-          { title: "Choose the next reward ↺", text: "Investment" },
+          { tag: "The easy option", title: "Send more notifications", text: "They bring people back for a moment, then get muted." },
+          { tag: "My call", title: "Show progress on Home", text: "It is there when he needs it and silent when he doesn't." },
+          { tag: "What it costs", title: "Fewer people will see it", text: "A quiet reminder reaches fewer people than a loud one. I would accept that to keep their trust." },
         ],
         quote: "The reminder should prompt, not pressure. The payment should be one the user already intends to make. That's the loop I'd want to test.",
       },
     ],
   },
   {
-    title: "Outcomes: hypotheses, not results",
-    body: ["Relevant choices should lift selection and redemption. Visible progress may lift repeat payments and D7/D14 retention. Tested against the current scratch-card flow."],
-    table: {
-      head: ["Metric", "Question", "Want"],
-      rows: [
-        ["Repeat payments", "Do people come back to pay with Paytm?", "Up"],
-        ["D7 / D14 retention", "Does the test group stay longer?", "Up"],
-        ["Selection", "After paying, do people choose a reward?", "Up"],
-        ["Redemption", "Do they use the reward they chose?", "Up"],
-        ["Payment completion", "Guardrail: rewards must never slow paying.", "Hold"],
-        ["Reward cost", "Is the lift worth what the rewards cost?", "Watch"],
-      ],
-    },
+    title: "Decision 3: vary the progress, never the reward",
+    thinking: "Regular users may get bored of a fixed pattern. Some surprise helps, but surprise is also what broke the scratch card. So I let only the speed vary. What he wins is never in doubt.",
+    phones: true,
+    figures: [
+      phone("established-1", "His goal on Home", "He sees the reward, how far along it is, and that each payment adds a different amount."),
+      phone("established-2", "He sets his preferences", "Categories, not brands. He still picks the exact reward.", [
+        { title: "The rule is stated.", text: "“Bills and recharges add more.”" },
+      ]),
+      phone("established-3", "Progress varies", "This recharge added 30% and took him to 70%."),
+    ],
+    parts: [
+      {
+        title: "The trade-off",
+        cards: [
+          { tag: "The easy option", title: "Bring back a random prize", text: "Exciting once, and then the original problem returns." },
+          { tag: "My call", title: "A fixed prize at a varying pace", text: "There is something to look forward to, without the letdown." },
+          { tag: "What it costs", title: "It is harder to explain", text: "If the amounts feel unfair, trust goes. That is why this stage comes last, and only if the first two work." },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Where this could go wrong",
+    thinking: "A rewards loop can easily work for the company and against the user. These are the four things I would check before calling it good design.",
+    cards: [
+      { tag: "Weak offers", title: "Choice can't fix a bad list", text: "The sample boAt offer still needs a ₹5,000 order. If every option asks for a big spend, he has only chosen his own disappointment." },
+      { tag: "Pressure", title: "Paying just to finish the bar", text: "The loop should follow payments he already means to make. If people split or invent payments, it is doing harm." },
+      { tag: "Speed", title: "Rewards getting in the way", text: "People open Paytm to pay. If this slows them down, it has failed, whatever else improves." },
+      { tag: "Cost", title: "A lift that isn't worth it", text: "If people choose rewards more often, the bill grows. Extra payments have to justify it." },
+    ],
+  },
+  {
+    title: "How I would test it",
+    thinking: "These are hypotheses, not results. I would test one idea at a time against today's scratch card. If everything launched together, I couldn't tell which part worked.",
+    parts: [
+      {
+        title: "Three tests, in order",
+        cards: [
+          { tag: "Test 1", title: "Does choice help?", text: "Scratch card against pick-your-reward. If redemption doesn't move, I stop here and rethink the offers." },
+          { tag: "Test 2", title: "Does progress help?", text: "Choice alone against choice with a second payment. I am looking for more repeat payments." },
+          { tag: "Test 3", title: "Does variety help?", text: "Fixed progress against varying progress, for regular users only." },
+        ],
+      },
+      {
+        title: "What I would measure",
+        table: {
+          head: ["Metric", "Question", "Want"],
+          rows: [
+            ["Selection", "After paying, do people choose a reward?", "Up"],
+            ["Redemption", "Do they use the reward they chose?", "Up"],
+            ["Repeat payments", "Do people come back to pay with Paytm?", "Up"],
+            ["D7 / D14 retention", "Does the test group stay longer?", "Up"],
+            ["Payment completion", "Guardrail: rewards must never slow paying.", "Hold"],
+            ["Reward cost", "Is the lift worth what the rewards cost?", "Watch"],
+          ],
+        },
+      },
+    ],
   },
 ];
 

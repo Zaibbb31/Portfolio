@@ -36,8 +36,18 @@ export default async function ProjectPage({ params }: Props) {
         <div className="ticket-roll">
           <Ticket project={project} />
           {project.stops.map((s, i) => (
-            <Halt key={s.title} no={i + 1} title={s.title}>
+            <Halt key={s.title} no={i + 1} id={`halt-${i + 1}`} title={s.title}>
               <StopBody stop={s} />
+              {i === 0 && project.featured && (
+                <nav className="stop-part" aria-labelledby="route">
+                  <h3 id="route">Get down at any halt</h3>
+                  <ol className="halt-list">
+                    {project.stops.slice(1).map((next, n) => (
+                      <li key={next.title}><a href={`#halt-${n + 2}`}><b>{String(n + 2).padStart(2, "0")}</b>{next.title}</a></li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
             </Halt>
           ))}
           <section className="coupon ticket-onward">

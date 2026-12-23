@@ -33,6 +33,8 @@ export interface Part {
 /** One stop on the route map of a case study. */
 export interface Stop extends Omit<Part, "title" | "tag"> {
   title: string;
+  /** Why this part is the way it is, in a line or two. Printed first, so skimming the page still tells the story. */
+  thinking?: string;
   parts?: Part[];
 }
 

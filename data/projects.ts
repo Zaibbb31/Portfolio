@@ -17,6 +17,8 @@ export interface Project {
   facts: { label: string; value: string }[];
   links?: { label: string; href: string }[];
   hero: Figure;
+  /** The main projects: a jump list on their page and a bigger row in the list. */
+  featured?: boolean;
   stops: Stop[];
 }
 
@@ -30,7 +32,7 @@ export const PROJECTS: Project[] = [
       "End-to-end legal support for banking, loan settlement, trademark, cyber law and compliance, redesigned into a seamless mobile experience.",
     headline: "A better way to experience legal help.",
     intro:
-      "Finding legal answers shouldn't be intimidating. Lexora gives people a space to ask questions freely, learn from shared experiences, and track cases without chasing updates — making legal support accessible, transparent, and human.",
+      "Lexora gives people a free place to ask legal questions, and one desk to follow their case without chasing updates. This is how I got there, what I traded away and what I would still fix.",
     tags: ["LegalTech", "UI/UX Design", "Mobile App", "Case Study"],
     note: "Inspired by a personal connection to the legal world. Actual UI screens not displayed due to NDA.",
     facts: [
@@ -39,6 +41,7 @@ export const PROJECTS: Project[] = [
       { label: "Platform", value: "Mobile App (iOS & Android)" },
     ],
     hero: w("lexora/hero", 1586, 992, "Lexora welcome screen on a phone, reading Your Legal Partner, Simplified"),
+    featured: true,
     stops: LEXORA,
   },
   {
@@ -59,6 +62,7 @@ export const PROJECTS: Project[] = [
       { label: "Platform", value: "Paytm UPI" },
     ],
     hero: w("paytm/hero", 1024, 591, "Paytm UPI payment success screen"),
+    featured: true,
     stops: PAYTM,
   },
   {

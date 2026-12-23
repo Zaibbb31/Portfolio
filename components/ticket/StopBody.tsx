@@ -7,7 +7,7 @@ function Figures({ items, phones }: { items: Figure[]; phones?: boolean }) {
   return (
     <div className={`mt-8 grid gap-6 ${cols}`}>
       {items.map((f) => (
-        <figure key={f.src} className={single ? "max-w-3xl" : undefined}>
+        <figure key={f.src} className={single ? (f.notes ? "figure-split" : "max-w-3xl") : undefined}>
           <Image
             src={f.src}
             alt={f.alt}
@@ -70,6 +70,9 @@ function Block({ part }: { part: Omit<Part, "title" | "tag"> }) {
 export default function StopBody({ stop }: { stop: Stop }) {
   return (
     <>
+      {stop.thinking && (
+        <p className="stop-thinking"><span className="ticket-label">My thinking</span>{stop.thinking}</p>
+      )}
       <Block part={stop} />
       {stop.parts?.map((p, i) => (
         <div key={p.title ?? i} className="stop-part">
